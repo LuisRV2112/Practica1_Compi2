@@ -1,0 +1,31 @@
+# Compilacion
+target/
+*.class
+
+# Fuentes generadas por ANTLR (se regeneran con mvn generate-sources)
+gen/
+
+# IntelliJ IDEA
+.idea/
+*.iml
+*.iws
+*.ipr
+out/
+
+# Otros editores
+.vscode/
+.settings/
+.classpath
+.project
+nbproject/
+
+# Salidas del compilador
+*.png
+*.dot
+*.pig
+reportes/
+
+# Sistema operativo
+.DS_Store
+Thumbs.db
+*~

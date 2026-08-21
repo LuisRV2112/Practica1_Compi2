@@ -1,0 +1,12 @@
+VARIABILES>
+esto edad : numerus 20;
+esto fuerza # numerus 10;
+esto raro : numerus 5 @ 3;
+
+MAIOR>
+>> "hola"
+si (edad > 10 {
+    edad = ;
+} finis;
+
+FINIS;

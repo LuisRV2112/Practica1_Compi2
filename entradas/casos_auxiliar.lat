@@ -1,0 +1,104 @@
+##
+    Casos confirmados en el chat con el auxiliar.
+    Este archivo debe analizarse con CERO errores.
+##
+VARIABILES>
+
+// --- Arreglos: unica forma valida (dimension junto al id, tipo despues) ---
+// --- Booleanos tipados ---
+esto mi_booleano : bool verum;
+esto otro_booleano : bool falsus;
+
+series mis_enteros[2] : numerus {1, 1};
+series mis_enteros_[2] : numerus;
+series nombres[2] : textum {"Hola", "Adios"};
+series nombres_[2] : textum;
+
+// --- Arreglo booleano: CON el tipo 'bool' (el lenguaje quedo tipado) ---
+series valores[2] : bool {verum, verum};
+series mixtos[3] : bool {verum, falsus, verum};
+
+// --- Estructuras: campos separados por ';', SIN valores por defecto ---
+structura Animal {
+    esto nombre: textum;
+    esto apodo: textum;
+} finis;
+
+structura Selva {
+    esto valido : bool;
+    series animales : Animal;
+    series conteos : numerus;
+} finis;
+
+structura Persona {
+    esto nombre: textum;
+    esto edad: numerus;
+} finis;
+
+// --- Variable tipo estructura: termina con '}', sin ';' ---
+esto mi_personaje : Persona {
+    nombre: "Yennifer",
+    edad: 999
+}
+
+// --- Reserva de arreglo dentro del literal: tipo de usuario y primitivo ---
+esto mi_selva: Selva {
+    valido: verum,
+    animales: Animal[7],
+    conteos: numerus[3]
+}
+
+MUNERA>
+
+// --- Estructura LOCAL dentro del bloque VARIABILES[ ] y retorno de structura ---
+ratio Persona calcularPersona() {
+    VARIABILES[
+        structura Carro {
+            esto nombre: textum;
+        } finis;
+        esto miCarro : Carro { nombre: "Carro X" }
+        esto yo : Persona { nombre: "Estudiante", edad: 20 }
+    ]
+    reddere yo;
+} finis;
+
+ratio bool esValido(esto activo : bool) {
+    VARIABILES[
+    ]
+    reddere activo;
+} finis;
+
+ratio numerus calcularPoder(esto fuerza : numerus) {
+    VARIABILES[
+        esto total : numerus fuerza * 2;
+    ]
+    reddere total;
+} finis;
+
+MAIOR>
+
+// --- Relacionales completos, incluidos >= y <= ---
+si (mi_personaje.edad >= 18 && mi_personaje.edad <= 999) {
+    >> "rango valido";
+} finis;
+
+// --- Asignacion con literal de estructura: termina con '}', sin ';' ---
+mi_selva.animales[1] = {
+    nombre: "Perro",
+    apodo: "Canis"
+}
+
+// --- Lectura SIN ';', impresion CON ';' ---
+>> "Ingresa tu nombre";
+mi_personaje.nombre <<
+>> "Bienvenido" >> mi_personaje.nombre;
+<<
+
+// --- Encadenamiento de accesos y ++ fuera del ciclo per ---
+esto copia : textum mi_selva.animales[1].nombre;
+mi_personaje.edad++;
+
+>> "Poder: " >> calcularPoder(10);
+>> "Valido: " >> esValido(mi_booleano);
+
+FINIS;

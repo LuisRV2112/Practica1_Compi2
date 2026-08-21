@@ -1,0 +1,107 @@
+##
+    Seccion opcional de variables
+##
+VARIABILES>
+esto edad : numerus 20;
+esto cifrado : bool falsus;
+esto comandante : textum "Estudiante X";
+esto fuerza : numerus 10;
+esto poder : numerus 0;
+esto gravedad : decimalis 9.81;
+esto inicial : littera 'a';
+esto total : numerus fuerza * 2;
+
+series mis_enteros[2] : numerus {1, 1};
+series mis_enteros_[2] : numerus;
+series nombres[2] : textum {"Hola", "Adios"};
+
+structura Animal {
+    esto nombre: textum;
+    esto apodo: textum;
+} finis;
+
+structura Persona {
+    esto nombre: textum;
+    esto edad: numerus;
+} finis;
+
+structura Selva {
+    esto valido : bool;
+    series animales : Animal;
+} finis;
+
+esto mi_personaje : Persona {
+    nombre: "Yennifer",
+    edad: 999
+}
+
+esto mi_selva: Selva {
+    valido: verum,
+    animales: Animal[7]
+}
+
+MUNERA>
+// Definicion de funcion con retorno
+ratio numerus calcularPoder(esto fuerza : numerus) {
+    VARIABILES[
+        esto total : numerus fuerza * 2;
+    ]
+    reddere total;
+} finis;
+
+actio atacarCerdos(esto fuerza : numerus, esto precision : decimalis)
+{
+    VARIABILES[
+    ]
+    >> "atacando";
+} finis;
+
+MAIOR>
+>> "Hola comandante!" ;
+>> "Ingresa tu nombre por favor" ;
+comandante <<
+>> "Bienvenido" >> comandante ;
+>> "Ingresa tu edad" ;
+edad <<
+
+mi_selva.animales[1] = {
+    nombre:"Perro",
+    apodo:"Canis"
+}
+
+nombres[0] = "Capitan Esparragos";
+nombres[1] = nombres[0] + " clon";
+cifrado = verum || 1 == 1;
+poder = 17 / 2 ;
+comandante = "Abajo el imperio porcino " + 100 + " .. no tenemos miedo";
+
+si (edad >= 18) {
+    cifrado = verum;
+    fuerza = 12;
+} finis ;
+
+si (edad > 10 && poder < 5) {
+    perge;
+} aliter (edad > 10) {
+    interrumpe;
+} aliter {
+    >> "nada";
+} finis;
+
+dum (edad < 100) {
+    edad = edad + 1;
+} finis;
+
+facere {
+    edad++;
+} dum (edad < 10);
+
+per (esto i : numerus 0; i < 10; i++) {
+    >> i;
+} finis;
+
+atacarCerdos(10, 0.5);
+>> "Tu poder es: " >> calcularPoder(fuerza);
+>> "La puerta esta cifrada?" >> cifrado ;
+
+FINIS;

@@ -1,0 +1,14 @@
+##
+    Formas de booleano SIN tipo. El ingeniero indico que el lenguaje debe
+    quedar tipado, asi que las tres lineas de abajo deben dar error semantico.
+##
+VARIABILES>
+esto mi_booleano : verum;
+series valores[2] : {verum, falsus};
+
+structura Registro {
+    esto activo : falsus;
+} finis;
+
+MAIOR>
+FINIS;
