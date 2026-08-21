@@ -1,0 +1,144 @@
+##
+    Cada linea marcada con ERROR debe producir un error semantico.
+    Sirve para verificar todas las validaciones que pide el enunciado.
+##
+VARIABILES>
+
+structura Persona {
+    esto nombre: textum;
+    esto edad: numerus;
+    esto nombre: littera;          // ERROR: atributo repetido
+} finis;
+
+structura Selva {
+    esto valido : bool;
+    series animales : Persona;
+} finis;
+
+esto edad : numerus 20;
+esto nombre : textum "resistencia";
+esto activo : bool verum;
+esto gravedad : decimalis 9.81;
+
+esto edad : numerus 5;             // ERROR: redeclaracion en el mismo ambito
+esto malo : Fantasma;              // ERROR: tipo no definido
+
+esto mezcla : numerus "texto";     // ERROR: no se puede asignar textum a numerus
+esto perdida : numerus 9.81;       // ERROR: decimalis a numerus pierde informacion
+esto ampliada : decimalis 10;      // correcto: numerus cabe en decimalis
+esto concat : textum "abc" + 100;  // correcto: la suma con textum concatena
+
+series numeros[3] : numerus {1, 2, 3};
+series cortos[3] : numerus {1, 2};       // ERROR: 3 declarados, 2 inicializados
+series malos[2] : numerus {1, "dos"};    // ERROR: textum en arreglo de numerus
+
+esto mi_persona : Persona {
+    nombre: "Yennifer"
+}                                  // ERROR: falta asignar el atributo 'edad'
+
+esto otra : Persona {
+    nombre: "X",
+    edad: 30,
+    apodo: "Y"                     // ERROR: 'apodo' no existe en Persona
+}
+
+esto mi_selva : Selva {
+    valido: verum,
+    animales: Persona[4]
+}
+
+MUNERA>
+
+ratio numerus sinRetornoCompleto(esto n : numerus) {
+    VARIABILES[
+    ]
+    si (n > 10) {
+        reddere 1;
+    } finis;
+}                                  // ERROR: no retorna en todos los caminos
+finis;
+
+ratio numerus tipoDeRetornoMalo() {
+    VARIABILES[
+    ]
+    reddere 3.4;                   // ERROR: decimalis no cabe en numerus
+} finis;
+
+ratio numerus codigoMuerto() {
+    VARIABILES[
+        esto x : numerus 1;
+    ]
+    reddere x;
+    >> "nunca llego aqui";         // ERROR: codigo no rastreable
+} finis;
+
+ratio numerus bienHecho(esto n : numerus) {
+    VARIABILES[
+    ]
+    si (n > 10) {
+        reddere 1;
+    } aliter {
+        reddere 0;
+    } finis;
+} finis;
+
+actio conParametros(esto a : numerus, esto b : textum) {
+    VARIABILES[
+    ]
+    >> b;
+} finis;
+
+MAIOR>
+
+si (edad) {                        // ERROR: la condicion debe ser bool
+    >> "hola";
+} finis;
+
+si (activo) {
+    >> "correcto";
+} finis;
+
+dum (nombre) {                     // ERROR: la condicion debe ser bool
+    >> "malo";
+} finis;
+
+>> numeros[0];
+>> numeros[2];
+>> numeros[5];                     // ERROR: indice fuera del rango 0..2
+>> numeros[1 + 1];                 // correcto: evalua a 2
+>> numeros[edad];                  // correcto: no se puede evaluar, se deja pasar
+
+>> nombre + " ok";
+>> nombre * 2;                     // ERROR: el textum solo admite '+'
+>> nombre > "otro";                // ERROR: el textum no se compara
+
+>> edad && activo;                 // ERROR: '&&' requiere dos bool
+>> non edad;                       // ERROR: 'non' requiere bool
+
+>> mi_persona.nombre;
+>> mi_persona.apellido;            // ERROR: atributo inexistente
+>> edad.nombre;                    // ERROR: numerus no es structura
+>> edad[0];                        // ERROR: numerus no es arreglo
+
+>> mi_selva.animales[1].nombre;    // correcto: encadenamiento valido
+
+conParametros(10, "texto");
+conParametros(10);                 // ERROR: faltan argumentos
+conParametros("texto", 10);        // ERROR: tipos de argumento invertidos
+noExiste(1);                       // ERROR: funcion no declarada
+
+>> sinDeclarar;                    // ERROR: variable no declarada
+
+interrumpe;                        // ERROR: fuera de un ciclo
+
+dum (activo) {
+    interrumpe;                    // correcto: dentro de un ciclo
+} finis;
+
+per (esto i : numerus 0; i < 3; i++) {
+    >> i;
+} finis;
+
+>> i;                              // ERROR: 'i' vive solo dentro del per
+
+FINIS;
