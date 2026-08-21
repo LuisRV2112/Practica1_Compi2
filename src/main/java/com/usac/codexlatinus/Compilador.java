@@ -6,6 +6,8 @@ import com.usac.codexlatinus.errores.ListaErrores;
 import com.usac.codexlatinus.errores.ValidadorFormaBooleana;
 import com.usac.codexlatinus.ast.ConstructorAST;
 import com.usac.codexlatinus.ast.Programa;
+import com.usac.codexlatinus.semantico.AnalizadorSemantico;
+import com.usac.codexlatinus.simbolos.TablaSimbolos;
 import com.usac.codexlatinus.parser.CodexLatinusLexer;
 import com.usac.codexlatinus.parser.CodexLatinusParser;
 
@@ -28,6 +30,7 @@ public class Compilador {
     private final ListaErrores errores = new ListaErrores();
     private ParseTree arbolAntlr;
     private Programa ast;
+    private TablaSimbolos tablaSimbolos;
     private CodexLatinusParser parser;
 
     /**
@@ -40,6 +43,7 @@ public class Compilador {
         errores.limpiar();
         arbolAntlr = null;
         ast = null;
+        tablaSimbolos = null;
 
         CharStream entrada = CharStreams.fromString(codigoFuente);
 
@@ -65,6 +69,14 @@ public class Compilador {
             // Fase 2: se descarta el parse tree de ANTLR y se arma el AST propio,
             // que es sobre el que trabajan el semantico, la grafica y el traductor.
             ast = (Programa) new ConstructorAST().visit(arbolAntlr);
+
+            // Fase 3: analisis semantico. Llena la tabla de simbolos y verifica
+            // tipos, ambitos, retornos y rangos de arreglos.
+            if (ast != null) {
+                AnalizadorSemantico semantico = new AnalizadorSemantico(errores);
+                ast.aceptar(semantico);
+                tablaSimbolos = semantico.getTabla();
+            }
         }
 
         errores.ordenar();
@@ -74,6 +86,11 @@ public class Compilador {
     /** AST propio. Null si el codigo no llego a parsear. */
     public Programa getAst() {
         return ast;
+    }
+
+    /** Tabla de simbolos resultante. Null si el codigo no llego a parsear. */
+    public TablaSimbolos getTablaSimbolos() {
+        return tablaSimbolos;
     }
 
     public ListaErrores getErrores() {

@@ -46,6 +46,7 @@ public class VentanaPrincipal extends JFrame {
 
     private RSyntaxTextArea editor;
     private PanelErrores panelErrores;
+    private PanelTablaSimbolos panelSimbolos;
     private JTextArea areaAst;
     private JTextArea consola;
     private JTabbedPane pestañas;
@@ -109,6 +110,7 @@ public class VentanaPrincipal extends JFrame {
         panelErrores = new PanelErrores();
         panelErrores.setAlSeleccionarLinea(this::irALinea);
 
+        panelSimbolos = new PanelTablaSimbolos();
         areaAst = crearAreaTexto();
         consola = crearAreaTexto();
 
@@ -116,6 +118,7 @@ public class VentanaPrincipal extends JFrame {
         pestañas.setBackground(TemaEditor.FONDO_PANEL);
         pestañas.setForeground(TemaEditor.TEXTO);
         pestañas.addTab("Errores", panelErrores);
+        pestañas.addTab("Tabla de simbolos", panelSimbolos);
         pestañas.addTab("AST", envolver(areaAst));
         pestañas.addTab("Consola", envolver(consola));
 
@@ -314,13 +317,16 @@ public class VentanaPrincipal extends JFrame {
             estadoResultado.setForeground(new Color(0x4EC9B0));
             areaAst.setText(arbolComoTexto(compilador.getAst()));
             areaAst.setCaretPosition(0);
-            pestañas.setSelectedIndex(1);   // pestaña del AST
+            panelSimbolos.mostrar(compilador.getTablaSimbolos());
+            pestañas.setSelectedIndex(1);   // pestaña de la tabla de simbolos
             imprimirEnConsola("Analisis correcto en " + duracion + " ms.");
         } else {
             int cantidad = compilador.getErrores().cantidad();
             estadoResultado.setText("Analisis con " + cantidad + " error(es)");
             estadoResultado.setForeground(new Color(0xF44747));
             areaAst.setText("No se genero AST porque el codigo tiene errores.");
+            // Aunque haya errores semanticos, lo que alcanzo a registrarse sirve.
+            panelSimbolos.mostrar(compilador.getTablaSimbolos());
             pestañas.setSelectedIndex(0);   // pestaña de errores
             imprimirEnConsola("Se encontraron " + cantidad + " error(es).");
         }
@@ -419,6 +425,7 @@ public class VentanaPrincipal extends JFrame {
 
     private void limpiarResultados() {
         panelErrores.limpiar();
+        panelSimbolos.limpiar();
         areaAst.setText("");
         estadoResultado.setText("Listo");
         estadoResultado.setForeground(TemaEditor.TEXTO);
@@ -441,9 +448,9 @@ public class VentanaPrincipal extends JFrame {
             return;
         }
         salida.append(prefijo)
-              .append(esUltimo ? "'-- " : "|-- ")
-              .append(nodo.getEtiqueta().replace("\\n", " "))
-              .append('\n');
+                .append(esUltimo ? "'-- " : "|-- ")
+                .append(nodo.getEtiqueta().replace("\\n", " "))
+                .append('\n');
 
         var hijos = nodo.getHijos();
         String prefijoHijos = prefijo + (esUltimo ? "    " : "|   ");

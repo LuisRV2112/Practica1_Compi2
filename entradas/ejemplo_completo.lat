@@ -80,12 +80,16 @@ si (edad >= 18) {
     fuerza = 12;
 } finis ;
 
-si (edad > 10 && poder < 5) {
-    perge;
-} aliter (edad > 10) {
-    interrumpe;
-} aliter {
-    >> "nada";
+// perge e interrumpe solo son validos dentro de un ciclo
+dum (edad < 50) {
+    si (edad > 10 && poder < 5) {
+        perge;
+    } aliter (edad > 10) {
+        interrumpe;
+    } aliter {
+        >> "nada";
+    } finis;
+    edad = edad + 1;
 } finis;
 
 dum (edad < 100) {
