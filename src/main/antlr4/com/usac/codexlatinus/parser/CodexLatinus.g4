@@ -354,6 +354,9 @@ fragment ESC_SEQ : '\\' ["'\\nrt] ;
 ID         : [a-zA-Z_] [a-zA-Z_0-9]* ;
 
 /* --- Comentarios y espacios --- */
-COMENTARIO_BLOQUE : '##' .*? '##' -> skip ;
-COMENTARIO_LINEA  : '//' ~[\r\n]* -> skip ;
-WS                : [ \t\r\n\u000C]+ -> skip ;
+/* Van al canal oculto en vez de descartarse: el parser los sigue ignorando
+   (CommonTokenStream solo lee el canal por defecto), pero el coloreador de la
+   interfaz necesita verlos para pintar la linea completa sin huecos. */
+COMENTARIO_BLOQUE : '##' .*? '##' -> channel(HIDDEN) ;
+COMENTARIO_LINEA  : '//' ~[\r\n]* -> channel(HIDDEN) ;
+WS                : [ \t\r\n\u000C]+ -> channel(HIDDEN) ;

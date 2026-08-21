@@ -20,9 +20,10 @@ public class Main {
 
     public static void main(String[] args) throws Exception {
 
+        // Sin argumentos se abre la interfaz grafica; con un archivo se analiza
+        // desde consola, que es mas comodo para probar rapido.
         if (args.length == 0) {
-            System.out.println("Uso: java -jar codex-latinus.jar <archivo.lat>");
-            System.out.println("Ejemplo: java -jar codex-latinus.jar entradas/ejemplo_completo.lat");
+            com.usac.codexlatinus.ui.VentanaPrincipal.lanzar();
             return;
         }
 

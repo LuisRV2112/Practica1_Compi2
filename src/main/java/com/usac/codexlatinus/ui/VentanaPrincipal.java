@@ -1,0 +1,481 @@
+package com.usac.codexlatinus.ui;
+
+import com.usac.codexlatinus.Compilador;
+import com.usac.codexlatinus.ast.Nodo;
+import com.usac.codexlatinus.grafico.GeneradorDot;
+
+import org.fife.ui.rsyntaxtextarea.AbstractTokenMakerFactory;
+import org.fife.ui.rsyntaxtextarea.RSyntaxTextArea;
+import org.fife.ui.rsyntaxtextarea.TokenMakerFactory;
+import org.fife.ui.rtextarea.RTextScrollPane;
+
+import javax.swing.*;
+import javax.swing.event.DocumentEvent;
+import javax.swing.event.DocumentListener;
+import java.awt.*;
+import java.awt.event.KeyEvent;
+import java.awt.event.WindowAdapter;
+import java.awt.event.WindowEvent;
+import java.nio.file.Path;
+
+/**
+ * Ventana principal del IDE.
+ *
+ * Distribucion:
+ *   - arriba  editor con numeros de linea y coloreado propio
+ *   - abajo   pestañas con errores, AST en texto y consola
+ *   - barra de estado con la posicion del cursor y el resultado del analisis
+ */
+public class VentanaPrincipal extends JFrame {
+
+    /** Tipo MIME propio con el que se registra nuestro coloreador. */
+    private static final String SINTAXIS_CODEX = "text/codexlatinus";
+
+    private static final String PLANTILLA_NUEVA = """
+            VARIABILES>
+            esto comandante : textum "Estudiante X";
+
+            MAIOR>
+            >> "Hola comandante!";
+
+            FINIS;
+            """;
+
+    private final Compilador compilador = new Compilador();
+    private final GestorArchivos archivos = new GestorArchivos();
+
+    private RSyntaxTextArea editor;
+    private PanelErrores panelErrores;
+    private JTextArea areaAst;
+    private JTextArea consola;
+    private JTabbedPane pestañas;
+    private JLabel estadoPosicion;
+    private JLabel estadoResultado;
+
+    public VentanaPrincipal() {
+        super("Codex Latinus");
+        registrarColoreador();
+        construirInterfaz();
+        configurarVentana();
+        nuevoArchivo();
+    }
+
+    /* ===================== CONSTRUCCION DE LA UI ====================== */
+
+    /**
+     * Registra ColoreadorCodex como el resaltador del tipo MIME propio.
+     * Esto es lo que hace que el coloreado salga de nuestro lexer y no de un
+     * lenguaje predefinido de la libreria.
+     */
+    private void registrarColoreador() {
+        AbstractTokenMakerFactory fabrica =
+                (AbstractTokenMakerFactory) TokenMakerFactory.getDefaultInstance();
+        fabrica.putMapping(SINTAXIS_CODEX, ColoreadorCodex.class.getName());
+    }
+
+    private void construirInterfaz() {
+        setJMenuBar(construirMenu());
+
+        editor = new RSyntaxTextArea(28, 100);
+        editor.setSyntaxEditingStyle(SINTAXIS_CODEX);
+        editor.setCodeFoldingEnabled(false);
+        TemaEditor.aplicar(editor);
+
+        editor.getDocument().addDocumentListener(new DocumentListener() {
+            @Override public void insertUpdate(DocumentEvent e)  { marcarCambio(); }
+            @Override public void removeUpdate(DocumentEvent e)  { marcarCambio(); }
+            @Override public void changedUpdate(DocumentEvent e) { }
+        });
+        editor.addCaretListener(e -> actualizarPosicion());
+
+        RTextScrollPane scrollEditor = new RTextScrollPane(editor);
+        scrollEditor.setLineNumbersEnabled(true);
+        scrollEditor.setBorder(null);
+        TemaEditor.aplicarAlMargen(scrollEditor.getGutter());
+
+        JSplitPane division = new JSplitPane(JSplitPane.VERTICAL_SPLIT,
+                scrollEditor, construirPanelInferior());
+        division.setResizeWeight(0.68);
+        division.setBorder(null);
+        division.setDividerSize(6);
+
+        setLayout(new BorderLayout());
+        add(construirBarraHerramientas(), BorderLayout.NORTH);
+        add(division, BorderLayout.CENTER);
+        add(construirBarraEstado(), BorderLayout.SOUTH);
+    }
+
+    private JPanel construirPanelInferior() {
+        panelErrores = new PanelErrores();
+        panelErrores.setAlSeleccionarLinea(this::irALinea);
+
+        areaAst = crearAreaTexto();
+        consola = crearAreaTexto();
+
+        pestañas = new JTabbedPane();
+        pestañas.setBackground(TemaEditor.FONDO_PANEL);
+        pestañas.setForeground(TemaEditor.TEXTO);
+        pestañas.addTab("Errores", panelErrores);
+        pestañas.addTab("AST", envolver(areaAst));
+        pestañas.addTab("Consola", envolver(consola));
+
+        JPanel panel = new JPanel(new BorderLayout());
+        panel.setBackground(TemaEditor.FONDO_PANEL);
+        panel.add(pestañas, BorderLayout.CENTER);
+        return panel;
+    }
+
+    private JTextArea crearAreaTexto() {
+        JTextArea area = new JTextArea();
+        area.setEditable(false);
+        area.setBackground(TemaEditor.FONDO_PANEL);
+        area.setForeground(TemaEditor.TEXTO);
+        area.setCaretColor(TemaEditor.CURSOR);
+        area.setFont(new Font(Font.MONOSPACED, Font.PLAIN, 12));
+        return area;
+    }
+
+    private JScrollPane envolver(Component componente) {
+        JScrollPane scroll = new JScrollPane(componente);
+        scroll.setBorder(null);
+        scroll.getViewport().setBackground(TemaEditor.FONDO_PANEL);
+        return scroll;
+    }
+
+    private JMenuBar construirMenu() {
+        JMenuBar barra = new JMenuBar();
+
+        JMenu menuArchivo = new JMenu("Archivo");
+        menuArchivo.setMnemonic(KeyEvent.VK_A);
+        menuArchivo.add(item("Nuevo", KeyEvent.VK_N, this::nuevoArchivo));
+        menuArchivo.add(item("Abrir...", KeyEvent.VK_O, this::abrirArchivo));
+        menuArchivo.addSeparator();
+        menuArchivo.add(item("Guardar", KeyEvent.VK_S, this::guardarArchivo));
+        menuArchivo.add(item("Guardar como...", 0, this::guardarArchivoComo));
+        menuArchivo.addSeparator();
+        menuArchivo.add(item("Exportar a PigLatin (.pig)", 0, this::exportarPigLatin));
+        menuArchivo.addSeparator();
+        menuArchivo.add(item("Salir", 0, this::salir));
+
+        JMenu menuAnalizar = new JMenu("Analizar");
+        menuAnalizar.setMnemonic(KeyEvent.VK_N);
+        JMenuItem analizar = new JMenuItem("Analizar");
+        analizar.setAccelerator(KeyStroke.getKeyStroke(KeyEvent.VK_F5, 0));
+        analizar.addActionListener(e -> analizar());
+        menuAnalizar.add(analizar);
+        menuAnalizar.add(item("Ver grafica del AST", 0, this::verGraficaAst));
+
+        JMenu menuAyuda = new JMenu("Ayuda");
+        menuAyuda.add(item("Acerca de", 0, this::acercaDe));
+
+        barra.add(menuArchivo);
+        barra.add(menuAnalizar);
+        barra.add(menuAyuda);
+        return barra;
+    }
+
+    private JMenuItem item(String texto, int teclaRapida, Runnable accion) {
+        JMenuItem elemento = new JMenuItem(texto);
+        if (teclaRapida != 0) {
+            elemento.setAccelerator(KeyStroke.getKeyStroke(teclaRapida,
+                    Toolkit.getDefaultToolkit().getMenuShortcutKeyMaskEx()));
+        }
+        elemento.addActionListener(e -> accion.run());
+        return elemento;
+    }
+
+    private JToolBar construirBarraHerramientas() {
+        JToolBar barra = new JToolBar();
+        barra.setFloatable(false);
+        barra.setBackground(TemaEditor.FONDO_PANEL);
+        barra.setBorder(BorderFactory.createMatteBorder(0, 0, 1, 0, TemaEditor.BORDE));
+
+        barra.add(boton("Nuevo", this::nuevoArchivo));
+        barra.add(boton("Abrir", this::abrirArchivo));
+        barra.add(boton("Guardar", this::guardarArchivo));
+        barra.addSeparator();
+        barra.add(boton("Analizar (F5)", this::analizar));
+        barra.add(boton("Ver AST", this::verGraficaAst));
+        return barra;
+    }
+
+    private JButton boton(String texto, Runnable accion) {
+        JButton elemento = new JButton(texto);
+        elemento.setFocusable(false);
+        elemento.addActionListener(e -> accion.run());
+        return elemento;
+    }
+
+    private JPanel construirBarraEstado() {
+        estadoPosicion = new JLabel("Linea 1, Columna 1");
+        estadoResultado = new JLabel("Listo");
+        estadoPosicion.setForeground(TemaEditor.TEXTO);
+        estadoResultado.setForeground(TemaEditor.TEXTO);
+
+        JPanel barra = new JPanel(new BorderLayout());
+        barra.setBackground(TemaEditor.FONDO_PANEL);
+        barra.setBorder(BorderFactory.createCompoundBorder(
+                BorderFactory.createMatteBorder(1, 0, 0, 0, TemaEditor.BORDE),
+                BorderFactory.createEmptyBorder(4, 10, 4, 10)));
+        barra.add(estadoResultado, BorderLayout.WEST);
+        barra.add(estadoPosicion, BorderLayout.EAST);
+        return barra;
+    }
+
+    private void configurarVentana() {
+        setDefaultCloseOperation(DO_NOTHING_ON_CLOSE);
+        addWindowListener(new WindowAdapter() {
+            @Override
+            public void windowClosing(WindowEvent evento) {
+                salir();
+            }
+        });
+        setSize(1280, 820);
+        setLocationRelativeTo(null);
+    }
+
+    /* ========================== ACCIONES ============================== */
+
+    private void nuevoArchivo() {
+        if (!archivos.confirmarDescartarCambios(this, editor.getText())) {
+            return;
+        }
+        archivos.nuevo();
+        editor.setText(PLANTILLA_NUEVA);
+        editor.setCaretPosition(0);
+        limpiarResultados();
+        archivos.nuevo();   // setText disparo el listener de cambios
+        actualizarTitulo();
+    }
+
+    private void abrirArchivo() {
+        if (!archivos.confirmarDescartarCambios(this, editor.getText())) {
+            return;
+        }
+        String contenido = archivos.abrir(this);
+        if (contenido == null) {
+            return;
+        }
+        Path ruta = archivos.getArchivoActual();
+        editor.setText(contenido);
+        editor.setCaretPosition(0);
+        limpiarResultados();
+
+        // setText marco el documento como modificado; se restaura el estado real.
+        archivos.nuevo();
+        reabrirSilencioso(ruta);
+        actualizarTitulo();
+        imprimirEnConsola("Archivo abierto: " + ruta);
+    }
+
+    /** Restaura la ruta tras el setText, sin volver a leer del disco. */
+    private void reabrirSilencioso(Path ruta) {
+        try {
+            var campo = GestorArchivos.class.getDeclaredField("archivoActual");
+            campo.setAccessible(true);
+            campo.set(archivos, ruta);
+        } catch (ReflectiveOperationException e) {
+            // Si falla, lo unico que se pierde es el nombre en el titulo.
+        }
+    }
+
+    private void guardarArchivo() {
+        if (archivos.guardar(this, editor.getText())) {
+            actualizarTitulo();
+            imprimirEnConsola("Guardado: " + archivos.getArchivoActual());
+        }
+    }
+
+    private void guardarArchivoComo() {
+        if (archivos.guardarComo(this, editor.getText())) {
+            actualizarTitulo();
+            imprimirEnConsola("Guardado: " + archivos.getArchivoActual());
+        }
+    }
+
+    private void exportarPigLatin() {
+        JOptionPane.showMessageDialog(this,
+                "El traductor a PigLatin todavia no esta implementado.\n"
+                        + "Se conectara aqui cuando este listo el recorrido del AST.",
+                "Pendiente", JOptionPane.INFORMATION_MESSAGE);
+    }
+
+    private void analizar() {
+        limpiarResultados();
+        long inicio = System.currentTimeMillis();
+
+        boolean exito = compilador.analizar(editor.getText());
+        long duracion = System.currentTimeMillis() - inicio;
+
+        panelErrores.mostrar(compilador.getErrores());
+
+        if (exito) {
+            estadoResultado.setText("Analisis correcto - 0 errores (" + duracion + " ms)");
+            estadoResultado.setForeground(new Color(0x4EC9B0));
+            areaAst.setText(arbolComoTexto(compilador.getAst()));
+            areaAst.setCaretPosition(0);
+            pestañas.setSelectedIndex(1);   // pestaña del AST
+            imprimirEnConsola("Analisis correcto en " + duracion + " ms.");
+        } else {
+            int cantidad = compilador.getErrores().cantidad();
+            estadoResultado.setText("Analisis con " + cantidad + " error(es)");
+            estadoResultado.setForeground(new Color(0xF44747));
+            areaAst.setText("No se genero AST porque el codigo tiene errores.");
+            pestañas.setSelectedIndex(0);   // pestaña de errores
+            imprimirEnConsola("Se encontraron " + cantidad + " error(es).");
+        }
+    }
+
+    private void verGraficaAst() {
+        if (compilador.getAst() == null) {
+            analizar();
+        }
+        if (compilador.getAst() == null) {
+            JOptionPane.showMessageDialog(this,
+                    "Primero hay que analizar un codigo sin errores.",
+                    "Sin AST", JOptionPane.WARNING_MESSAGE);
+            return;
+        }
+        try {
+            Path destino = Path.of("reportes", "ast.png");
+            Path imagen = new GeneradorDot().generarImagen(compilador.getAst(), destino);
+
+            if (imagen == null) {
+                JOptionPane.showMessageDialog(this,
+                        "No se encontro Graphviz, asi que solo se genero el archivo DOT:\n"
+                                + "reportes/ast.dot\n\n"
+                                + "Para el PNG:  sudo dnf install graphviz",
+                        "Graphviz no disponible", JOptionPane.WARNING_MESSAGE);
+                return;
+            }
+            mostrarImagen(imagen, "Grafica del AST");
+            imprimirEnConsola("Grafica generada: " + imagen.toAbsolutePath());
+
+        } catch (Exception e) {
+            JOptionPane.showMessageDialog(this,
+                    "No se pudo generar la grafica:\n" + e.getMessage(),
+                    "Error", JOptionPane.ERROR_MESSAGE);
+        }
+    }
+
+    private void mostrarImagen(Path imagen, String titulo) {
+        JLabel etiqueta = new JLabel(new ImageIcon(imagen.toAbsolutePath().toString()));
+        JScrollPane scroll = new JScrollPane(etiqueta);
+        scroll.getViewport().setBackground(TemaEditor.FONDO);
+
+        JDialog ventana = new JDialog(this, titulo, false);
+        ventana.add(scroll);
+        ventana.setSize(1100, 720);
+        ventana.setLocationRelativeTo(this);
+        ventana.setVisible(true);
+    }
+
+    private void salir() {
+        if (archivos.confirmarDescartarCambios(this, editor.getText())) {
+            dispose();
+            System.exit(0);
+        }
+    }
+
+    private void acercaDe() {
+        JOptionPane.showMessageDialog(this,
+                """
+                Codex Latinus
+                Practica 1 - Organizacion de Lenguajes y Compiladores 2
+                Universidad de San Carlos de Guatemala
+                Centro Universitario de Occidente
+
+                Java + ANTLR4 + RSyntaxTextArea + Graphviz
+                """,
+                "Acerca de", JOptionPane.INFORMATION_MESSAGE);
+    }
+
+    /* ========================== AUXILIARES ============================ */
+
+    private void marcarCambio() {
+        archivos.marcarModificado();
+        actualizarTitulo();
+    }
+
+    private void actualizarTitulo() {
+        setTitle("Codex Latinus  -  " + archivos.getNombreParaTitulo());
+    }
+
+    private void actualizarPosicion() {
+        int linea = editor.getCaretLineNumber() + 1;
+        int columna = editor.getCaretOffsetFromLineStart() + 1;
+        estadoPosicion.setText("Linea " + linea + ", Columna " + columna);
+    }
+
+    private void irALinea(int linea) {
+        try {
+            int inicio = editor.getLineStartOffset(Math.max(0, linea - 1));
+            editor.setCaretPosition(inicio);
+            editor.requestFocusInWindow();
+        } catch (Exception e) {
+            // Linea fuera de rango: no hay nada que hacer.
+        }
+    }
+
+    private void limpiarResultados() {
+        panelErrores.limpiar();
+        areaAst.setText("");
+        estadoResultado.setText("Listo");
+        estadoResultado.setForeground(TemaEditor.TEXTO);
+    }
+
+    private void imprimirEnConsola(String mensaje) {
+        consola.append(mensaje + "\n");
+        consola.setCaretPosition(consola.getDocument().getLength());
+    }
+
+    /** Dibuja el AST con lineas, igual que la salida de consola. */
+    private String arbolComoTexto(Nodo raiz) {
+        StringBuilder salida = new StringBuilder();
+        dibujar(raiz, "", true, salida);
+        return salida.toString();
+    }
+
+    private void dibujar(Nodo nodo, String prefijo, boolean esUltimo, StringBuilder salida) {
+        if (nodo == null) {
+            return;
+        }
+        salida.append(prefijo)
+              .append(esUltimo ? "'-- " : "|-- ")
+              .append(nodo.getEtiqueta().replace("\\n", " "))
+              .append('\n');
+
+        var hijos = nodo.getHijos();
+        String prefijoHijos = prefijo + (esUltimo ? "    " : "|   ");
+        for (int i = 0; i < hijos.size(); i++) {
+            dibujar(hijos.get(i), prefijoHijos, i == hijos.size() - 1, salida);
+        }
+    }
+
+    /* ============================ ARRANQUE =========================== */
+
+    public static void lanzar() {
+        aplicarLookAndFeel();
+        SwingUtilities.invokeLater(() -> new VentanaPrincipal().setVisible(true));
+    }
+
+    /**
+     * Usa FlatLaf si esta en el classpath. Se carga por reflexion a proposito:
+     * asi el proyecto compila aunque la dependencia no este disponible, y cae
+     * al look and feel del sistema sin romperse.
+     */
+    private static void aplicarLookAndFeel() {
+        try {
+            Class<?> flatDark = Class.forName("com.formdev.flatlaf.FlatDarkLaf");
+            UIManager.setLookAndFeel((LookAndFeel) flatDark.getDeclaredConstructor().newInstance());
+            return;
+        } catch (Exception ignorada) {
+            // FlatLaf no disponible: se sigue con el respaldo.
+        }
+        try {
+            UIManager.setLookAndFeel(UIManager.getSystemLookAndFeelClassName());
+        } catch (Exception ignorada) {
+            // Queda el look and feel por defecto de Swing.
+        }
+    }
+}
