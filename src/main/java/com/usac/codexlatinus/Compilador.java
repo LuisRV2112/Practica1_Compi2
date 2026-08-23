@@ -8,6 +8,7 @@ import com.usac.codexlatinus.ast.ConstructorAST;
 import com.usac.codexlatinus.ast.Programa;
 import com.usac.codexlatinus.semantico.AnalizadorSemantico;
 import com.usac.codexlatinus.simbolos.TablaSimbolos;
+import com.usac.codexlatinus.traductor.TraductorPigLatin;
 import com.usac.codexlatinus.parser.CodexLatinusLexer;
 import com.usac.codexlatinus.parser.CodexLatinusParser;
 
@@ -91,6 +92,15 @@ public class Compilador {
     /** Tabla de simbolos resultante. Null si el codigo no llego a parsear. */
     public TablaSimbolos getTablaSimbolos() {
         return tablaSimbolos;
+    }
+
+    /**
+     * Traduce el programa a PigLatin recorriendo el AST.
+     *
+     * @return el codigo traducido, o null si no hay AST (codigo con errores)
+     */
+    public String traducirAPigLatin() {
+        return ast == null ? null : new TraductorPigLatin().traducir(ast);
     }
 
     public ListaErrores getErrores() {

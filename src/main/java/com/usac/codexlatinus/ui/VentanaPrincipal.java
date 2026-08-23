@@ -48,6 +48,7 @@ public class VentanaPrincipal extends JFrame {
     private PanelErrores panelErrores;
     private PanelTablaSimbolos panelSimbolos;
     private JTextArea areaAst;
+    private RSyntaxTextArea areaPigLatin;
     private JTextArea consola;
     private JTabbedPane pestañas;
     private JLabel estadoPosicion;
@@ -112,6 +113,14 @@ public class VentanaPrincipal extends JFrame {
 
         panelSimbolos = new PanelTablaSimbolos();
         areaAst = crearAreaTexto();
+
+        // La traduccion se muestra con el mismo coloreado: los simbolos y los
+        // literales no cambian, asi que sigue siendo legible.
+        areaPigLatin = new RSyntaxTextArea();
+        areaPigLatin.setSyntaxEditingStyle(SINTAXIS_CODEX);
+        areaPigLatin.setEditable(false);
+        areaPigLatin.setCodeFoldingEnabled(false);
+        TemaEditor.aplicar(areaPigLatin);
         consola = crearAreaTexto();
 
         pestañas = new JTabbedPane();
@@ -120,6 +129,7 @@ public class VentanaPrincipal extends JFrame {
         pestañas.addTab("Errores", panelErrores);
         pestañas.addTab("Tabla de simbolos", panelSimbolos);
         pestañas.addTab("AST", envolver(areaAst));
+        pestañas.addTab("PigLatin", envolver(areaPigLatin));
         pestañas.addTab("Consola", envolver(consola));
 
         JPanel panel = new JPanel(new BorderLayout());
@@ -167,6 +177,7 @@ public class VentanaPrincipal extends JFrame {
         analizar.addActionListener(e -> analizar());
         menuAnalizar.add(analizar);
         menuAnalizar.add(item("Ver grafica del AST", 0, this::verGraficaAst));
+        menuAnalizar.add(item("Ver traduccion a PigLatin", 0, this::verPigLatin));
 
         JMenu menuAyuda = new JMenu("Ayuda");
         menuAyuda.add(item("Acerca de", 0, this::acercaDe));
@@ -199,6 +210,7 @@ public class VentanaPrincipal extends JFrame {
         barra.addSeparator();
         barra.add(boton("Analizar (F5)", this::analizar));
         barra.add(boton("Ver AST", this::verGraficaAst));
+        barra.add(boton("PigLatin", this::verPigLatin));
         return barra;
     }
 
@@ -297,10 +309,43 @@ public class VentanaPrincipal extends JFrame {
     }
 
     private void exportarPigLatin() {
-        JOptionPane.showMessageDialog(this,
-                "El traductor a PigLatin todavia no esta implementado.\n"
-                        + "Se conectara aqui cuando este listo el recorrido del AST.",
-                "Pendiente", JOptionPane.INFORMATION_MESSAGE);
+        String traduccion = obtenerTraduccion();
+        if (traduccion == null) {
+            return;
+        }
+        if (archivos.exportarPigLatin(this, traduccion)) {
+            imprimirEnConsola("Traduccion exportada a PigLatin.");
+        }
+    }
+
+    /** Muestra la traduccion en su pestaña, analizando antes si hace falta. */
+    private void verPigLatin() {
+        String traduccion = obtenerTraduccion();
+        if (traduccion == null) {
+            return;
+        }
+        areaPigLatin.setText(traduccion);
+        areaPigLatin.setCaretPosition(0);
+        pestañas.setSelectedIndex(3);
+    }
+
+    /**
+     * Traduce el codigo actual. Analiza primero si aun no se ha hecho, y avisa
+     * si el codigo tiene errores: no tiene sentido traducir algo invalido.
+     */
+    private String obtenerTraduccion() {
+        if (compilador.getAst() == null) {
+            analizar();
+        }
+        if (compilador.getAst() == null || compilador.getErrores().hayErrores()) {
+            JOptionPane.showMessageDialog(this,
+                    "Primero hay que corregir los errores del codigo.\n"
+                            + "La traduccion se genera recorriendo el AST, y el AST solo\n"
+                            + "se construye cuando el analisis pasa limpio.",
+                    "No se puede traducir", JOptionPane.WARNING_MESSAGE);
+            return null;
+        }
+        return compilador.traducirAPigLatin();
     }
 
     private void analizar() {
@@ -318,6 +363,8 @@ public class VentanaPrincipal extends JFrame {
             areaAst.setText(arbolComoTexto(compilador.getAst()));
             areaAst.setCaretPosition(0);
             panelSimbolos.mostrar(compilador.getTablaSimbolos());
+            areaPigLatin.setText(compilador.traducirAPigLatin());
+            areaPigLatin.setCaretPosition(0);
             pestañas.setSelectedIndex(1);   // pestaña de la tabla de simbolos
             imprimirEnConsola("Analisis correcto en " + duracion + " ms.");
         } else {
@@ -427,6 +474,7 @@ public class VentanaPrincipal extends JFrame {
         panelErrores.limpiar();
         panelSimbolos.limpiar();
         areaAst.setText("");
+        areaPigLatin.setText("");
         estadoResultado.setText("Listo");
         estadoResultado.setForeground(TemaEditor.TEXTO);
     }
