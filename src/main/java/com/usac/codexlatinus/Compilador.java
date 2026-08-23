@@ -9,6 +9,10 @@ import com.usac.codexlatinus.ast.Programa;
 import com.usac.codexlatinus.semantico.AnalizadorSemantico;
 import com.usac.codexlatinus.simbolos.TablaSimbolos;
 import com.usac.codexlatinus.traductor.TraductorPigLatin;
+import com.usac.codexlatinus.pila.EstadoPila;
+import com.usac.codexlatinus.pila.RegistradorPila;
+
+import java.util.List;
 import com.usac.codexlatinus.parser.CodexLatinusLexer;
 import com.usac.codexlatinus.parser.CodexLatinusParser;
 
@@ -32,6 +36,7 @@ public class Compilador {
     private ParseTree arbolAntlr;
     private Programa ast;
     private TablaSimbolos tablaSimbolos;
+    private List<EstadoPila> estadosPila = List.of();
     private CodexLatinusParser parser;
 
     /**
@@ -45,6 +50,7 @@ public class Compilador {
         arbolAntlr = null;
         ast = null;
         tablaSimbolos = null;
+        estadosPila = List.of();
 
         CharStream entrada = CharStreams.fromString(codigoFuente);
 
@@ -66,6 +72,9 @@ public class Compilador {
         // llego a buen puerto.
         if (errores.parseoExitoso()) {
             new ParseTreeWalker().walk(new ValidadorFormaBooleana(errores), arbolAntlr);
+
+            // Pila de procesos: se simula recorriendo el arbol ya construido.
+            estadosPila = RegistradorPila.registrar(parser, arbolAntlr);
 
             // Fase 2: se descarta el parse tree de ANTLR y se arma el AST propio,
             // que es sobre el que trabajan el semantico, la grafica y el traductor.
@@ -101,6 +110,11 @@ public class Compilador {
      */
     public String traducirAPigLatin() {
         return ast == null ? null : new TraductorPigLatin().traducir(ast);
+    }
+
+    /** Estados de la pila de procesos, para la grafica paso a paso. */
+    public List<EstadoPila> getEstadosPila() {
+        return estadosPila;
     }
 
     public ListaErrores getErrores() {

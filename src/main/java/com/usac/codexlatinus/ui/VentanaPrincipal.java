@@ -47,6 +47,7 @@ public class VentanaPrincipal extends JFrame {
     private RSyntaxTextArea editor;
     private PanelErrores panelErrores;
     private PanelTablaSimbolos panelSimbolos;
+    private PanelPila panelPila;
     private JTextArea areaAst;
     private RSyntaxTextArea areaPigLatin;
     private JTextArea consola;
@@ -112,6 +113,7 @@ public class VentanaPrincipal extends JFrame {
         panelErrores.setAlSeleccionarLinea(this::irALinea);
 
         panelSimbolos = new PanelTablaSimbolos();
+        panelPila = new PanelPila();
         areaAst = crearAreaTexto();
 
         // La traduccion se muestra con el mismo coloreado: los simbolos y los
@@ -130,6 +132,7 @@ public class VentanaPrincipal extends JFrame {
         pestañas.addTab("Tabla de simbolos", panelSimbolos);
         pestañas.addTab("AST", envolver(areaAst));
         pestañas.addTab("PigLatin", envolver(areaPigLatin));
+        pestañas.addTab("Pila de procesos", panelPila);
         pestañas.addTab("Consola", envolver(consola));
 
         JPanel panel = new JPanel(new BorderLayout());
@@ -365,6 +368,7 @@ public class VentanaPrincipal extends JFrame {
             panelSimbolos.mostrar(compilador.getTablaSimbolos());
             areaPigLatin.setText(compilador.traducirAPigLatin());
             areaPigLatin.setCaretPosition(0);
+            panelPila.mostrar(compilador.getEstadosPila());
             pestañas.setSelectedIndex(1);   // pestaña de la tabla de simbolos
             imprimirEnConsola("Analisis correcto en " + duracion + " ms.");
         } else {
@@ -374,6 +378,9 @@ public class VentanaPrincipal extends JFrame {
             areaAst.setText("No se genero AST porque el codigo tiene errores.");
             // Aunque haya errores semanticos, lo que alcanzo a registrarse sirve.
             panelSimbolos.mostrar(compilador.getTablaSimbolos());
+            // La pila se registra aunque haya errores semanticos: el parseo
+            // llego a buen puerto y la pila es del analisis sintactico.
+            panelPila.mostrar(compilador.getEstadosPila());
             pestañas.setSelectedIndex(0);   // pestaña de errores
             imprimirEnConsola("Se encontraron " + cantidad + " error(es).");
         }
@@ -475,6 +482,7 @@ public class VentanaPrincipal extends JFrame {
         panelSimbolos.limpiar();
         areaAst.setText("");
         areaPigLatin.setText("");
+        panelPila.limpiar();
         estadoResultado.setText("Listo");
         estadoResultado.setForeground(TemaEditor.TEXTO);
     }
