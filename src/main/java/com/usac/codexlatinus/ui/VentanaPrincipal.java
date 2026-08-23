@@ -179,7 +179,8 @@ public class VentanaPrincipal extends JFrame {
         analizar.setAccelerator(KeyStroke.getKeyStroke(KeyEvent.VK_F5, 0));
         analizar.addActionListener(e -> analizar());
         menuAnalizar.add(analizar);
-        menuAnalizar.add(item("Ver grafica del AST", 0, this::verGraficaAst));
+        menuAnalizar.add(item("Ver grafica del AST (PNG)", 0, this::verGraficaAst));
+        menuAnalizar.add(item("Ver grafica del AST (SVG)", 0, this::verGraficaAstSvg));
         menuAnalizar.add(item("Ver traduccion a PigLatin", 0, this::verPigLatin));
 
         JMenu menuAyuda = new JMenu("Ayuda");
@@ -213,6 +214,7 @@ public class VentanaPrincipal extends JFrame {
         barra.addSeparator();
         barra.add(boton("Analizar (F5)", this::analizar));
         barra.add(boton("Ver AST", this::verGraficaAst));
+        barra.add(boton("AST (SVG)", this::verGraficaAstSvg));
         barra.add(boton("PigLatin", this::verPigLatin));
         return barra;
     }
@@ -387,6 +389,22 @@ public class VentanaPrincipal extends JFrame {
     }
 
     private void verGraficaAst() {
+        generarGraficaAst(GeneradorDot.Formato.PNG);
+    }
+
+    private void verGraficaAstSvg() {
+        generarGraficaAst(GeneradorDot.Formato.SVG);
+    }
+
+    /**
+     * Genera la grafica del AST en el formato pedido.
+     *
+     * El PNG se muestra dentro de la aplicacion. El SVG se abre en el navegador
+     * porque Swing no sabe dibujar SVG sin una libreria extra, y ademas el
+     * navegador da zoom y busqueda de texto, que es justo lo que hace falta
+     * cuando el arbol es grande.
+     */
+    private void generarGraficaAst(GeneradorDot.Formato formato) {
         if (compilador.getAst() == null) {
             analizar();
         }
@@ -397,18 +415,24 @@ public class VentanaPrincipal extends JFrame {
             return;
         }
         try {
-            Path destino = Path.of("reportes", "ast.png");
-            Path imagen = new GeneradorDot().generarImagen(compilador.getAst(), destino);
+            Path carpeta = Path.of("reportes");
+            Path imagen = new GeneradorDot()
+                    .generarImagen(compilador.getAst(), carpeta, "ast", formato);
 
             if (imagen == null) {
                 JOptionPane.showMessageDialog(this,
                         "No se encontro Graphviz, asi que solo se genero el archivo DOT:\n"
                                 + "reportes/ast.dot\n\n"
-                                + "Para el PNG:  sudo dnf install graphviz",
+                                + "Para generar la imagen:  sudo dnf install graphviz",
                         "Graphviz no disponible", JOptionPane.WARNING_MESSAGE);
                 return;
             }
-            mostrarImagen(imagen, "Grafica del AST");
+
+            if (formato == GeneradorDot.Formato.SVG) {
+                abrirEnElSistema(imagen);
+            } else {
+                mostrarImagen(imagen, "Grafica del AST");
+            }
             imprimirEnConsola("Grafica generada: " + imagen.toAbsolutePath());
 
         } catch (Exception e) {
@@ -416,6 +440,40 @@ public class VentanaPrincipal extends JFrame {
                     "No se pudo generar la grafica:\n" + e.getMessage(),
                     "Error", JOptionPane.ERROR_MESSAGE);
         }
+    }
+
+    /**
+     * Abre un archivo con la aplicacion que el sistema tenga asociada.
+     *
+     * Se intenta primero con Desktop, que es la via estandar de Java, pero en
+     * varios escritorios de Linux no esta soportada; por eso el respaldo con
+     * xdg-open. Si ninguna funciona, al menos se le dice al usuario donde quedo
+     * el archivo.
+     */
+    private void abrirEnElSistema(Path archivo) {
+        Path ruta = archivo.toAbsolutePath();
+
+        try {
+            if (Desktop.isDesktopSupported()
+                    && Desktop.getDesktop().isSupported(Desktop.Action.BROWSE)) {
+                Desktop.getDesktop().browse(ruta.toUri());
+                return;
+            }
+        } catch (Exception ignorada) {
+            // Se intenta con el respaldo.
+        }
+
+        try {
+            new ProcessBuilder("xdg-open", ruta.toString()).start();
+            return;
+        } catch (Exception ignorada) {
+            // Ninguna via funciono.
+        }
+
+        JOptionPane.showMessageDialog(this,
+                "El archivo se genero pero no se pudo abrir automaticamente.\n"
+                        + "Abrelo con tu navegador:\n\n" + ruta,
+                "Archivo generado", JOptionPane.INFORMATION_MESSAGE);
     }
 
     private void mostrarImagen(Path imagen, String titulo) {

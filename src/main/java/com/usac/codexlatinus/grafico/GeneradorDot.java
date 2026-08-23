@@ -15,11 +15,36 @@ import java.util.concurrent.TimeUnit;
  * funcion recursiva: no hace falta un metodo por cada tipo de nodo, y agregar
  * un nodo nuevo al AST no obliga a tocar esta clase.
  *
- * Requiere graphviz instalado para producir el PNG:
+ * Se puede exportar a PNG o a SVG:
+ *   PNG  comodo para arboles chicos, se puede mostrar dentro de la aplicacion
+ *   SVG  es vectorial, asi que un arbol grande se puede acercar sin que se
+ *        pixele; se abre en el navegador, que ademas permite buscar texto
+ *
+ * Requiere graphviz instalado:
  *      sudo dnf install graphviz
  * Si no esta, igual se genera el .dot y se puede abrir en https://dreampuf.github.io/GraphvizOnline
  */
 public class GeneradorDot {
+
+    /** Formatos de salida soportados. */
+    public enum Formato {
+        PNG("png", "Imagen PNG"),
+        SVG("svg", "Imagen vectorial SVG");
+
+        private final String extension;
+        private final String descripcion;
+
+        Formato(String extension, String descripcion) {
+            this.extension = extension;
+            this.descripcion = descripcion;
+        }
+
+        public String getExtension()   { return extension; }
+        public String getDescripcion() { return descripcion; }
+
+        /** Bandera -T que espera el comando dot. */
+        public String getBandera() { return "-T" + extension; }
+    }
 
     private final StringBuilder dot = new StringBuilder();
     private int contador = 0;
@@ -50,7 +75,7 @@ public class GeneradorDot {
         String id = "n" + (contador++);
 
         dot.append("    ").append(id)
-           .append(" [label=\"").append(escapar(nodo.getEtiqueta())).append("\"];\n");
+                .append(" [label=\"").append(escapar(nodo.getEtiqueta())).append("\"];\n");
 
         for (Nodo hijo : nodo.getHijos()) {
             if (hijo == null) {
@@ -68,10 +93,10 @@ public class GeneradorDot {
             return "";
         }
         return texto.replace("\\", "\\\\")
-                    .replace("\\\\n", "\\n")   // recupera los saltos que puso el nodo
-                    .replace("\"", "\\\"")
-                    .replace("\r", "")
-                    .replace("\n", "\\n");
+                .replace("\\\\n", "\\n")   // recupera los saltos que puso el nodo
+                .replace("\"", "\\\"")
+                .replace("\r", "")
+                .replace("\n", "\\n");
     }
 
     /** Guarda el archivo .dot. */
@@ -82,30 +107,44 @@ public class GeneradorDot {
     }
 
     /**
-     * Genera el PNG invocando graphviz.
+     * Genera la imagen invocando graphviz.
      *
-     * @return la ruta del PNG, o null si graphviz no esta instalado.
+     * @param raiz     raiz del AST
+     * @param carpeta  donde dejar los archivos
+     * @param nombre   nombre base, sin extension
+     * @param formato  PNG o SVG
+     * @return la ruta de la imagen, o null si graphviz no esta instalado
      */
-    public Path generarImagen(Nodo raiz, Path destinoPng) throws IOException, InterruptedException {
-        Path dotFile = destinoPng.resolveSibling(
-                destinoPng.getFileName().toString().replaceAll("\\.png$", "") + ".dot");
-        guardarDot(raiz, dotFile);
+    public Path generarImagen(Nodo raiz, Path carpeta, String nombre, Formato formato)
+            throws IOException, InterruptedException {
+
+        Path archivoDot = carpeta.resolve(nombre + ".dot");
+        Path destino = carpeta.resolve(nombre + "." + formato.getExtension());
+        guardarDot(raiz, archivoDot);
 
         try {
             Process proceso = new ProcessBuilder(
-                    "dot", "-Tpng", dotFile.toString(), "-o", destinoPng.toString())
+                    "dot", formato.getBandera(), archivoDot.toString(), "-o", destino.toString())
                     .redirectErrorStream(true)
                     .start();
 
-            if (!proceso.waitFor(30, TimeUnit.SECONDS)) {
+            // Un AST grande en SVG puede tardar mas que en PNG.
+            if (!proceso.waitFor(60, TimeUnit.SECONDS)) {
                 proceso.destroyForcibly();
                 return null;
             }
-            return proceso.exitValue() == 0 ? destinoPng : null;
+            return proceso.exitValue() == 0 ? destino : null;
 
         } catch (IOException e) {
             // graphviz no esta instalado: queda el .dot, que ya es utilizable.
             return null;
         }
+    }
+
+    /** Atajo que conserva el comportamiento anterior: PNG en la ruta indicada. */
+    public Path generarImagen(Nodo raiz, Path destinoPng) throws IOException, InterruptedException {
+        String nombre = destinoPng.getFileName().toString().replaceAll("\\.png$", "");
+        Path carpeta = destinoPng.toAbsolutePath().getParent();
+        return generarImagen(raiz, carpeta, nombre, Formato.PNG);
     }
 }
