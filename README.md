@@ -177,7 +177,6 @@ CodexLatinus/
 | Archivo | Resultado esperado |
 |---|---|
 | `ejemplo_completo.lat` | 0 errores |
-| `casos_auxiliar.lat` | 0 errores — cubre cada regla confirmada por el auxiliar |
 | `con_errores.lat` | 7 errores léxicos y sintácticos |
 | `errores_semanticos.lat` | 29 errores semánticos, uno por cada validación |
 | `booleano_sin_tipo.lat` | 3 errores (booleanos sin `bool`) |
