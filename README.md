@@ -2,10 +2,30 @@
 
 Práctica 1 — Organización de Lenguajes y Compiladores 2
 Universidad de San Carlos de Guatemala · Centro Universitario de Occidente
-Segundo semestre 2026
-
+Segundo semestre 2026  
+  Luis ALejandro Regalado - 202131920  
 Compilador y traductor del lenguaje **Codex Latinus** (latín) a **PigLatin**,
 implementado en Java con ANTLR4.
+
+---
+
+## Documentación
+
+- **[Manual técnico](MANUAL_TECNICO.md)** — tecnologías, diagrama de clases, gramática,
+  tabla de compatibilidad de tipos y detalle de cada fase del compilador.
+- **[Manual de usuario](MANUAL_USUARIO.md)** — cómo usar el IDE y guía del lenguaje.
+- `capturas/` — imágenes que usan los manuales. Ver `capturas/README.md` para la lista
+  de capturas pendientes y cómo tomarlas.
+
+---
+
+## Qué hace
+
+- Analiza código Codex Latinus y reporta errores **léxicos, sintácticos y semánticos**
+- Construye y grafica el **AST** (PNG o SVG) y la **tabla de símbolos**
+- Muestra la **pila de procesos** paso a paso, con navegación hacia adelante y atrás
+- Traduce a **PigLatin** recorriendo el AST y exporta a `.pig`
+- Editor con **coloreado de sintaxis generado por el lexer propio**
 
 ---
 
@@ -14,7 +34,7 @@ implementado en Java con ANTLR4.
 1. `File > Open...`
 2. Selecciona la carpeta **`CodexLatinus`** (la que contiene el `pom.xml`), no un archivo suelto.
 3. IntelliJ detecta el `pom.xml` y pregunta si confías en el proyecto → **Trust Project**.
-4. Espera a que Maven descargue las dependencias (barra de progreso abajo a la derecha).
+4. Espera a que Maven descargue las dependencias.
 5. `View > Tool Windows > Maven` → **Lifecycle > package**, o desde la terminal:
 
 ```bash
@@ -26,9 +46,9 @@ Esto genera el lexer y el parser desde la gramática y produce
 
 ### Plugin recomendado
 
-Instala **ANTLR v4** desde `Settings > Plugins`. Te da resaltado de sintaxis
-en el archivo `.g4` y, con clic derecho sobre una regla → *Test Rule*, puedes
-probar la gramática visualmente sin recompilar todo.
+Instala **ANTLR v4** desde `Settings > Plugins`. Da resaltado de sintaxis en el archivo
+`.g4` y, con clic derecho sobre una regla → *Test Rule*, permite probar la gramática
+visualmente sin recompilar todo.
 
 ### Si IntelliJ marca en rojo `com.usac.codexlatinus.parser`
 
@@ -40,49 +60,96 @@ Corre `mvn generate-sources` y luego clic derecho sobre
 
 ## Cómo ejecutarlo
 
-Desde IntelliJ: abre `Main.java`, ve a `Run > Edit Configurations...` y en
-**Program arguments** pon `entradas/ejemplo_completo.lat`. Luego corre.
+```bash
+java -jar target/codex-latinus-1.0.0.jar                          # interfaz gráfica
+java -jar target/codex-latinus-1.0.0.jar entradas/ejemplo_completo.lat   # por consola
+```
 
-Desde la terminal:
+Sin argumentos abre la ventana; con un archivo analiza en la terminal.
+
+### Opcional: Graphviz
+
+Para exportar la gráfica del AST a PNG o SVG:
 
 ```bash
-java -jar target/codex-latinus-1.0.0.jar entradas/ejemplo_completo.lat
-java -jar target/codex-latinus-1.0.0.jar entradas/con_errores.lat
+sudo dnf install graphviz      # Fedora
+sudo apt install graphviz      # Ubuntu / Debian
 ```
+
+Sin Graphviz el programa genera igualmente el archivo `.dot`, que se puede abrir en
+[dreampuf.github.io/GraphvizOnline](https://dreampuf.github.io/GraphvizOnline).
 
 ---
 
 ## Estructura del proyecto
 
+67 clases Java organizadas por fase del compilador.
+
 ```
 CodexLatinus/
 ├── pom.xml
-├── entradas/
-│   ├── ejemplo_completo.lat     Cubre TODAS las construcciones del enunciado
-│   └── con_errores.lat          Errores léxicos y sintácticos a propósito
+├── README.md · MANUAL_TECNICO.md · MANUAL_USUARIO.md
+├── capturas/                        Imágenes de los manuales
+├── entradas/                        Archivos .lat de prueba
 └── src/main/
     ├── antlr4/com/usac/codexlatinus/parser/
-    │   └── CodexLatinus.g4      Gramática (lexer + parser)
+    │   └── CodexLatinus.g4          Gramática (lexer + parser)
     └── java/com/usac/codexlatinus/
-        ├── Main.java             Ejecutor de consola
-        ├── Compilador.java       Fachada: orquesta todas las fases
-        ├── ast/                   AST propio
-        │   ├── Nodo.java          Base: getEtiqueta() + getHijos() + aceptar()
-        │   ├── Tipo.java          Sistema de tipos y jerarquía de conversión
-        │   ├── Visitante.java     Patrón visitante (semántico y traductor)
-        │   ├── ConstructorAST.java  Parse tree de ANTLR -> AST propio
-        │   ├── Programa.java
-        │   ├── declaraciones/
-        │   ├── instrucciones/
-        │   └── expresiones/
+        ├── Main.java                Consola o interfaz según argumentos
+        ├── Compilador.java          Fachada: orquesta todas las fases
+        │
+        ├── ast/                     AST propio (36 clases)
+        │   ├── Nodo.java            Base: getEtiqueta() + getHijos() + aceptar()
+        │   ├── Tipo.java            Sistema de tipos y jerarquía de conversión
+        │   ├── Visitante.java       Patrón visitante (semántico y traductor)
+        │   ├── ConstructorAST.java  Parse tree de ANTLR → AST propio
+        │   ├── Programa.java        Raíz del árbol
+        │   ├── declaraciones/       Variables, arreglos, structuras, funciones
+        │   ├── instrucciones/       Asignación, si, ciclos, E/S, retorno
+        │   └── expresiones/         Literales, operaciones, accesos, llamadas
+        │
+        ├── simbolos/                Tabla de símbolos
+        │   ├── Ambito.java          Ámbito con encadenamiento al padre
+        │   ├── TablaSimbolos.java   Pila de ámbitos + historial + structuras
+        │   ├── Simbolo.java         Base abstracta
+        │   ├── SimboloVariable.java Variables, parámetros y arreglos
+        │   ├── SimboloFuncion.java  Firma y parámetros
+        │   └── SimboloStructura.java Atributos del tipo definido por el usuario
+        │
+        ├── semantico/
+        │   ├── AnalizadorSemantico.java  Verificación de tipos, ámbitos y retornos
+        │   └── EvaluadorConstantes.java  Valores en tiempo de compilación
+        │
+        ├── traductor/
+        │   ├── PigLatin.java            Leyes de consonantes, vocales y porcina
+        │   └── TraductorPigLatin.java   Recorre el AST y genera el .pig
+        │
+        ├── pila/
+        │   ├── EstadoPila.java          Foto de la pila en cada paso
+        │   └── RegistradorPila.java     Simula shift/reduce con listeners
+        │
         ├── grafico/
-        │   └── GeneradorDot.java  Gráfica del AST en Graphviz
-        └── errores/
-            ├── TipoError.java
-            ├── ErrorCompilacion.java
-            ├── ListaErrores.java
-            ├── ErroresLexicos.java
-            └── ErroresSintacticos.java
+        │   └── GeneradorDot.java        Gráfica del AST en PNG y SVG
+        │
+        ├── errores/
+        │   ├── TipoError.java           Léxico, sintáctico o semántico
+        │   ├── ErrorCompilacion.java    Un error con línea, columna y lexema
+        │   ├── ListaErrores.java        Colección compartida por las fases
+        │   ├── ErroresLexicos.java      Listener del lexer
+        │   ├── ErroresSintacticos.java  Listener del parser, con tokens esperados
+        │   └── ValidadorFormaBooleana.java  Exige el tipo `bool`
+        │
+        └── ui/                          Interfaz Swing
+            ├── VentanaPrincipal.java    Ventana, menús, análisis
+            ├── ColoreadorCodex.java     Coloreado desde el lexer propio
+            ├── TemaEditor.java          Paleta del editor
+            ├── TemaOscuro.java          Modo oscuro de toda la ventana
+            ├── IconosCodex.java         Iconos vectoriales (Java2D)
+            ├── ParserErrores.java       Subrayado de errores sobre el código
+            ├── PanelErrores.java        Tabla de errores
+            ├── PanelTablaSimbolos.java  Tabla de símbolos
+            ├── PanelPila.java           Pila de procesos paso a paso
+            └── GestorArchivos.java      Abrir / guardar / exportar
 ```
 
 ---
@@ -93,48 +160,40 @@ CodexLatinus/
 - [x] Análisis léxico con reporte de errores en español
 - [x] Análisis sintáctico con reporte de errores y tokens esperados
 - [x] AST propio + visitor constructor
-- [x] Gráfica del AST (Graphviz)
-- [ ] Tabla de símbolos con manejo de ámbitos
-- [ ] Análisis semántico (type checking, retornos, código no rastreable)
-- [ ] Interfaz gráfica (editor con coloreado, gestión de archivos)
-- [ ] Gráfica de la tabla de símbolos
-- [ ] Gráfica de la pila de reglas del analizador
-- [ ] Traducción a PigLatin recorriendo el AST
-- [ ] Documentación técnica y manual de usuario
+- [x] Tabla de símbolos con manejo de ámbitos
+- [x] Análisis semántico (type checking, retornos, código no rastreable, rangos)
+- [x] Gráfica del AST en PNG y SVG (Graphviz)
+- [x] Gráfica de la tabla de símbolos
+- [x] Gráfica de la pila de procesos (simulada con listeners)
+- [x] Interfaz gráfica en modo oscuro
+- [x] Coloreado de código desde el lexer propio
+- [x] Gestión de archivos (`.lat` abrir/guardar, `.pig` exportar)
+- [x] Traducción a PigLatin recorriendo el AST
+- [x] Documentación técnica ([MANUAL_TECNICO.md](MANUAL_TECNICO.md))
+- [x] Manual de usuario ([MANUAL_USUARIO.md](MANUAL_USUARIO.md))
+
+### Archivos de prueba
+
+| Archivo | Resultado esperado |
+|---|---|
+| `ejemplo_completo.lat` | 0 errores |
+| `casos_auxiliar.lat` | 0 errores — cubre cada regla confirmada por el auxiliar |
+| `con_errores.lat` | 7 errores léxicos y sintácticos |
+| `errores_semanticos.lat` | 29 errores semánticos, uno por cada validación |
+| `booleano_sin_tipo.lat` | 3 errores (booleanos sin `bool`) |
 
 ---
 
-## Reglas confirmadas con el auxiliar
 
-Todo lo siguiente está resuelto en el chat del curso y ya aplicado en la gramática.
-El archivo `entradas/casos_auxiliar.lat` cubre cada caso y debe analizarse con 0 errores.
-
-| Tema | Regla confirmada |
-|---|---|
-| Punto y coma | Obligatorio en todas las instrucciones **excepto** la lectura `<<` |
-| Saltos de línea | Se ignoran; lo que cierra la instrucción es el `;` |
-| Campos de `structura` | Separados por `;`, nunca por `,` |
-| Valores por defecto en `structura` | **No permitidos** al definir la estructura |
-| Literal de estructura | Termina con `}` (sin `;` ni `finis`) |
-| Arreglo | Sólo `series id[n] : tipo {valores};` — la dimensión va junto al id |
-| Arreglo booleano | `series valores[2] : {verum, falsus};` — sin palabra de tipo |
-| Arreglo dentro de `structura` | Se declara sin dimensión: `series animales : Animal;` |
-| Reserva de arreglo en el literal | `animales: Animal[7]` — sin lista de inicialización |
-| Estructuras locales | Permitidas, sólo dentro del bloque `VARIABILES[ ]` de la función |
-| Retorno de funciones | Puede ser un tipo `structura`, no sólo primitivos |
-| Relacionales | `==`, `!=`, `<`, `>`, `>=`, `<=` |
-| **Booleanos** | **El lenguaje quedó tipado: siempre `bool`** (indicación del ingeniero) |
-| Acceso encadenado | `a.b.c`, `a[i].b`, `a.b[i].c` — sin límite de profundidad |
-| `++` / `--` | Válidos en cualquier parte, no sólo en el ciclo `per` |
-| Pila de procesos | Se **simula** con listeners; ANTLR4 es LL(*) top-down y no hace shift/reduce |
-| Coloreado de código | Debe salir del lexer/parser propio, no de un plugin |
-
-### Detalles de implementación
+## Detalles de implementación
 
 - El lenguaje es **case sensitive**: `FINIS` (cierra `MAIOR>`) y `finis`
   (cierra bloques) son tokens distintos.
 - `VARIABILES>`, `MUNERA>`, `MAIOR>` y `VARIABILES[` son tokens atómicos, para
   que no choquen con los operadores `>` y `>>`.
+- Los espacios y comentarios viajan por el **canal oculto** de ANTLR en vez de
+  descartarse con `skip`: el parser los sigue ignorando, pero el coloreador
+  necesita verlos para pintar cada línea completa sin huecos.
 - En `campoValor`, la reserva `Animal[7]` con un tipo de usuario es
   indistinguible sintácticamente de un acceso a arreglo. Se resuelve en el
   análisis semántico consultando si el campo fue declarado con `series`.
@@ -148,5 +207,13 @@ El archivo `entradas/casos_auxiliar.lat` cubre cada caso y debe analizarse con 0
 - Las formas de booleano sin tipo (`esto x : verum;`) siguen **reconociéndose**
   en la gramática, pero `ValidadorFormaBooleana` las reporta como error
   semántico. Se hace así para dar un mensaje entendible en vez de una cascada
-  de errores sintácticos. Si el auxiliar terminara aceptando ambas formas,
-  basta con poner `PERMITIR_SIN_TIPO = true` en esa clase.
+  de errores sintácticos. Si el auxiliar aceptara ambas formas, basta con poner
+  `PERMITIR_SIN_TIPO = true` en esa clase.
+- El `textum` sólo admite `+`, ni siquiera para comparar, siguiendo el enunciado
+  al pie de la letra. Si se decidiera permitir `==` entre dos `textum`, se cambia
+  `PERMITIR_COMPARAR_TEXTUM = true` en `AnalizadorSemantico`.
+- El `.gitignore` ignora los `.png` que genera el programa, pero tiene una excepción
+  (`!capturas/*.png`) para que las imágenes de los manuales sí se suban al repositorio.
+- La apariencia **no depende de FlatLaf**. `TemaOscuro` lo usa si está en el
+  classpath, y si no recolorea Metal con un tema propio, de modo que la ventana
+  queda oscura de todas formas. Al arrancar informa cuál aplicó.
