@@ -5,7 +5,7 @@ import com.usac.codexlatinus.ast.Visitante;
 
 import java.util.List;
 
-/** Par 'nombre: valor' dentro de un literal de structura. */
+
 public class AsignacionCampo extends Nodo {
 
     private final String nombre;

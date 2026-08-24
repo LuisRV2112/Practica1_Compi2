@@ -8,10 +8,8 @@ import java.util.List;
 
 /**
  * per (inicializacion; condicion; actualizacion) { cuerpo }
- *
- * La inicializacion puede ser una declaracion o una asignacion, y la
- * actualizacion un ++/-- o una asignacion; por eso ambas se guardan como Nodo.
- * El iterador declarado aqui vive en su propio ambito, no en el de afuera.
+ * Inicializacion y actualizacion se guardan como Nodo (declaracion/asignacion o ++/--).
+ * El iterador vive en su propio ambito.
  */
 public class Per extends Nodo implements Instruccion {
 

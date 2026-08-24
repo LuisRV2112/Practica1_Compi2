@@ -5,15 +5,9 @@ import java.util.Collection;
 import java.util.List;
 
 /**
- * Clase base de todos los nodos del AST.
- *
- * Cada nodo expone dos cosas de forma generica:
- *   - getEtiqueta(): el texto que se dibuja en la grafica del AST
- *   - getHijos():    los nodos que cuelgan de el
- *
- * Gracias a eso el generador de la grafica es una sola funcion recursiva y no
- * hace falta un metodo por cada tipo de nodo. El recorrido con logica (semantico,
- * traduccion a PigLatin) si usa el patron Visitante, que da chequeo en compilacion.
+ * Clase base de todos los nodos del AST. getEtiqueta()/getHijos() bastan para graficar
+ * con una sola funcion recursiva; el recorrido con logica (semantico, traduccion) usa
+ * el patron Visitor
  */
 public abstract class Nodo {
 
@@ -37,10 +31,7 @@ public abstract class Nodo {
     /** Recorrido con logica. */
     public abstract <T> T aceptar(Visitante<T> visitante);
 
-    /**
-     * Arma la lista de hijos ignorando nulos y aplanando colecciones.
-     * Permite que getHijos() sea casi siempre una sola linea.
-     */
+    /** Arma la lista de hijos ignorando nulos y aplanando colecciones. */
     protected static List<Nodo> hijos(Object... elementos) {
         List<Nodo> lista = new ArrayList<>();
         for (Object elemento : elementos) {

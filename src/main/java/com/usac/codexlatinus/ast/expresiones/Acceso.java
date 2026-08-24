@@ -5,16 +5,6 @@ import com.usac.codexlatinus.ast.Visitante;
 
 import java.util.List;
 
-/**
- * Uso de una variable, con encadenamiento opcional de atributos e indices.
- * El auxiliar confirmo que la cadena puede tener cualquier profundidad:
- *      variable
- *      variable[i]
- *      variable.atributo
- *      variable.atributo[i].otroAtributo
- *
- * Tambien sirve de destino en una asignacion.
- */
 public class Acceso extends Expresion {
 
     private final String nombreBase;
@@ -32,13 +22,6 @@ public class Acceso extends Expresion {
     /** True si es una variable pelada, sin '.' ni '[]'. */
     public boolean esSimple() { return sufijos.isEmpty(); }
 
-    /**
-     * Caso especial de la reserva de arreglo dentro de un literal de structura:
-     *      animales: Animal[7]
-     * Sintacticamente es identico a leer un arreglo, asi que el analisis
-     * semantico usa esto para reconocerlo cuando el campo fue declarado
-     * con 'series' y el nombre base coincide con una structura conocida.
-     */
     public boolean pareceReservaDeArreglo() {
         return sufijos.size() == 1 && sufijos.get(0) instanceof SufijoIndice;
     }

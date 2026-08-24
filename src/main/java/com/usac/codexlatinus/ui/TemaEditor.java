@@ -9,14 +9,7 @@ import org.fife.ui.rtextarea.Gutter;
 import java.awt.Color;
 import java.awt.Font;
 
-/**
- * Paleta del editor. Define un color por cada tipo de token que produce
- * ColoreadorCodex.
- *
- * Los colores son libres segun el enunciado; se eligio una paleta oscura tipo
- * VS Code porque hace evidente la diferencia entre secciones, palabras
- * reservadas y tipos, que es lo que se quiere demostrar.
- */
+/** Paleta del editor: un color por cada tipo de token de ColoreadorCodex, estilo VS Code oscuro. */
 public final class TemaEditor {
 
     public static final Color FONDO            = new Color(0x1E1E1E);

@@ -6,13 +6,6 @@ import javax.swing.*;
 import java.awt.*;
 import java.util.List;
 
-/**
- * Grafica de la pila de procesos que pide el enunciado.
- *
- * A la izquierda se dibuja la pila (el tope arriba) y a la derecha el log de
- * operaciones que llevaron hasta el estado actual. Los botones y el deslizador
- * permiten avanzar y retroceder paso a paso.
- */
 public class PanelPila extends JPanel {
 
     private List<EstadoPila> estados = List.of();
@@ -155,11 +148,7 @@ public class PanelPila extends JPanel {
 
     /* ==================== DIBUJO DE LA PILA ========================== */
 
-    /**
-     * Dibuja la pila como cajas apiladas, con el tope arriba.
-     * Los simbolos terminales y las reglas se pintan distinto para que se vea
-     * como se van reemplazando unos por otros.
-     */
+    /** Dibuja la pila como cajas apiladas (tope arriba); reglas y terminales se pintan distinto. */
     private static class DibujoPila extends JPanel {
 
         private static final int ANCHO_CAJA = 190;
@@ -248,10 +237,7 @@ public class PanelPila extends JPanel {
             return corto + "...";
         }
 
-        /**
-         * Las reglas de la gramatica van en minuscula y sin simbolos raros;
-         * los terminales son el texto literal del token.
-         */
+        /** Reglas: minuscula sin simbolos raros; terminales: texto literal del token. */
         private boolean esRegla(String simbolo) {
             if (simbolo.isEmpty()) {
                 return false;

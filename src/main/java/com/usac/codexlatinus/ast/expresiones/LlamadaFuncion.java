@@ -6,12 +6,7 @@ import com.usac.codexlatinus.ast.instrucciones.Instruccion;
 
 import java.util.List;
 
-/**
- * Llamada a una funcion.
- *
- * Es Expresion cuando se usa su valor (esto x : numerus calcular(10);)
- * y es Instruccion cuando se llama por su efecto (atacarCerdos(10, 0.5);).
- */
+
 public class LlamadaFuncion extends Expresion implements Instruccion {
 
     private final String nombre;

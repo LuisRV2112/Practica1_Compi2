@@ -9,11 +9,8 @@ import com.usac.codexlatinus.ast.instrucciones.Instruccion;
 import java.util.List;
 
 /**
- * series nombre[dimension] : tipo {valores};
- *
- * La lista de valores es vacia cuando el arreglo se declara sin inicializar.
- * El enunciado pide validar que la cantidad de valores calce con la dimension
- * y que los indices no se salgan del rango cuando se puedan evaluar.
+ * series nombre[dimension] : tipo {valores}; valores queda vacia si no se inicializa.
+ * La cantidad de valores debe calzar con la dimension.
  */
 public class DeclaracionArreglo extends Nodo implements Instruccion {
 

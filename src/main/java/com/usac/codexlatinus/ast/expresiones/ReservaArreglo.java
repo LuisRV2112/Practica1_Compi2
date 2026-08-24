@@ -6,14 +6,6 @@ import com.usac.codexlatinus.ast.Visitante;
 
 import java.util.List;
 
-/**
- * Reserva de espacio para un arreglo dentro de un literal de structura:
- *      animales: Animal[7]
- *      conteos:  numerus[3]
- *
- * El auxiliar confirmo que la dimension se da al declarar la VARIABLE, no al
- * definir la structura, y que NO se acepta inicializarlo aqui.
- */
 public class ReservaArreglo extends Expresion {
 
     private final Tipo tipoElemento;

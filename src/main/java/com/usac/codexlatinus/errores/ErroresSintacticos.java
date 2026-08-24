@@ -8,14 +8,6 @@ import org.antlr.v4.runtime.Token;
 import org.antlr.v4.runtime.Vocabulary;
 import org.antlr.v4.runtime.misc.IntervalSet;
 
-/**
- * Captura los errores del analisis sintactico y los traduce a mensajes
- * legibles en espanol, incluyendo que tokens se esperaban en esa posicion.
- *
- * Se conecta al parser con:
- *     parser.removeErrorListeners();
- *     parser.addErrorListener(new ErroresSintacticos(listaErrores));
- */
 public class ErroresSintacticos extends BaseErrorListener {
 
     /** Cuantos tokens esperados como maximo se listan en el mensaje. */

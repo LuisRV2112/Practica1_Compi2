@@ -6,12 +6,7 @@ import com.usac.codexlatinus.ast.instrucciones.Instruccion;
 
 import java.util.List;
 
-/**
- * x++ o x--.
- *
- * Implementa Instruccion ademas de extender Expresion porque el auxiliar
- * confirmo que sirve en cualquier parte, no solo como actualizacion del ciclo per.
- */
+/** x++ o x--; es Expresion e Instruccion porque sirve en cualquier parte, no solo en el per. */
 public class IncrementoDecremento extends Expresion implements Instruccion {
 
     private final Acceso destino;

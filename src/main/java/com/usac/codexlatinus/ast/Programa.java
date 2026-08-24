@@ -5,12 +5,6 @@ import com.usac.codexlatinus.ast.instrucciones.Instruccion;
 
 import java.util.List;
 
-/**
- * Raiz del AST. Refleja las tres secciones del lenguaje:
- *      VARIABILES>   declaraciones globales (opcional)
- *      MUNERA>       funciones (opcional)
- *      MAIOR>        cuerpo principal (obligatorio)
- */
 public class Programa extends Nodo {
 
     private final List<Nodo> declaracionesGlobales;

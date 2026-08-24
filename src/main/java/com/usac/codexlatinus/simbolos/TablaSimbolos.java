@@ -5,18 +5,6 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
-/**
- * Tabla de simbolos con manejo de ambitos anidados.
- *
- * Detalle importante: al cerrar un ambito los simbolos NO se pierden. Se van
- * acumulando en un historial, porque el enunciado pide graficar la tabla
- * completa al terminar el analisis y para entonces todos los ambitos locales
- * ya estarian cerrados.
- *
- * Las structuras viven en un registro aparte del de variables. Un acceso como
- * mi_selva.animales[1].nombre obliga a saltar de definicion en definicion, y
- * mezclarlas con las variables volveria ese salto mucho mas enredado.
- */
 public class TablaSimbolos {
 
     private final Ambito global = new Ambito("global", null);
@@ -31,7 +19,7 @@ public class TablaSimbolos {
     public Ambito getAmbitoGlobal() { return global; }
     public Ambito getAmbitoActual() { return actual; }
 
-    /* ------------------------- Ambitos ------------------------------- */
+    /* Ambitos  */
 
     /** Abre un ambito hijo. Devuelve el nuevo ambito actual. */
     public Ambito abrirAmbito(String nombre) {
@@ -46,12 +34,9 @@ public class TablaSimbolos {
         }
     }
 
-    /* ------------------------- Simbolos ------------------------------ */
+    /* Simbolos  */
 
-    /**
-     * Declara en el ambito actual.
-     * @return false si ya existia un simbolo con ese nombre en este ambito
-     */
+    /** Declara en el ambito actual; false si ya existia un simbolo con ese nombre. */
     public boolean declarar(Simbolo simbolo) {
         if (!actual.declarar(simbolo)) {
             return false;
@@ -78,12 +63,9 @@ public class TablaSimbolos {
         return global.buscarLocal(nombre) instanceof SimboloFuncion funcion ? funcion : null;
     }
 
-    /* ------------------------ Structuras ----------------------------- */
+    /*  Structuras  */
 
-    /**
-     * Registra una definicion de structura.
-     * @return false si ya existia una con ese nombre
-     */
+    /** Registra una definicion de structura; false si ya existia una con ese nombre. */
     public boolean declararStructura(SimboloStructura structura) {
         if (structuras.containsKey(structura.getNombre())) {
             return false;
@@ -106,7 +88,7 @@ public class TablaSimbolos {
         return structuras;
     }
 
-    /* -------------------------- Reporte ------------------------------ */
+    /* Reporte */
 
     /** Todos los simbolos declarados durante el analisis, para la grafica. */
     public List<Simbolo> getHistorial() {

@@ -7,12 +7,8 @@ import com.usac.codexlatinus.ast.Visitante;
 import java.util.List;
 
 /**
- * Atributo declarado dentro de una structura:
- *      esto nombre : textum;
- *      series animales : Animal;     (arreglo, sin dimension)
- *
- * El auxiliar confirmo que aqui NO se declara la dimension del arreglo ni se
- * ponen valores por defecto: ambas cosas van al crear la variable.
+ * Atributo de una structura (esto nombre : textum; / series animales : Animal;).
+ * No lleva dimension de arreglo ni valores por defecto: eso va al crear la variable.
  */
 public class CampoStructura extends Nodo {
 

@@ -8,20 +8,10 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 
-/**
- * Ejecutor de consola para probar el analisis mientras se construye la interfaz.
- *
- * Uso:  java -jar codex-latinus-1.0.0.jar entradas/ejemplo_completo.lat
- *
- * Cuando la interfaz este lista, esta clase abrira la ventana principal
- * si no se recibe ningun argumento.
- */
 public class Main {
 
     public static void main(String[] args) throws Exception {
 
-        // Sin argumentos se abre la interfaz grafica; con un archivo se analiza
-        // desde consola, que es mas comodo para probar rapido.
         if (args.length == 0) {
             com.usac.codexlatinus.ui.VentanaPrincipal.lanzar();
             return;

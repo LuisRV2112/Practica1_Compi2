@@ -7,11 +7,8 @@ import com.usac.codexlatinus.ast.expresiones.Acceso;
 import java.util.List;
 
 /**
- * destino <<   guarda lo leido en una variable
- * <<           solo consume la entrada
- *
- * Es la unica instruccion que NO lleva punto y coma (confirmado con el auxiliar).
- * Al traducir a PigLatin el '<<' se convierte en %OINK_OINK.
+ * 'destino <<' guarda lo leido en una variable; '<<' solo consume la entrada.
+ * Es la unica instruccion sin punto y coma. En PigLatin, '<<' -> %OINK_OINK.
  */
 public class Leer extends Nodo implements Instruccion {
 

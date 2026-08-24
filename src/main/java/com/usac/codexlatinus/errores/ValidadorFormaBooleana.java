@@ -6,23 +6,10 @@ import com.usac.codexlatinus.parser.CodexLatinusParser;
 import org.antlr.v4.runtime.Token;
 
 /**
- * El ingeniero indico que el lenguaje debe quedar TIPADO: el booleano se
- * declara con la palabra reservada 'bool'.
- *
- *   CORRECTO    esto activo : bool verum;
- *               series valores[2] : bool {verum, falsus};
- *               esto activo : bool;              (campo de structura)
- *
- *   RECHAZADO   esto activo : verum;
- *               series valores[2] : {verum, falsus};
- *
- * La gramatica sigue reconociendo la forma sin tipo a proposito. Si se
- * eliminara de la gramatica, escribir 'esto x : verum;' provocaria una cascada
- * de errores sintacticos poco legibles; reconociendola se reporta un unico
- * error semantico que dice exactamente que hace falta.
- *
- * Si el auxiliar termina aceptando ambas formas, basta con poner
- * PERMITIR_SIN_TIPO en true y todo vuelve a compilar sin tocar la gramatica.
+ * El lenguaje es tipado: el booleano debe declararse con 'bool' (esto x : bool verum;).
+ * La gramatica sigue reconociendo la forma sin tipo a proposito, para reportar un
+ * error semantico claro en vez de una cascada de errores sintacticos.
+ * PERMITIR_SIN_TIPO en true permite ambas formas sin tocar la gramatica.
  */
 public class ValidadorFormaBooleana extends CodexLatinusBaseListener {
 

@@ -14,30 +14,9 @@ import java.util.ArrayList;
 import java.util.Deque;
 import java.util.List;
 
-/**
- * Construye la pila de procesos del analizador.
- *
- * Aclaracion importante para defender el codigo: ANTLR4 usa un analisis LL(*),
- * que es descendente (top-down) y por lo tanto NO ejecuta shift ni reduce; esas
- * operaciones son de un analizador LR, que es ascendente. El auxiliar confirmo
- * que la pila se debe SIMULAR usando listeners, y eso es exactamente lo que
- * hace esta clase.
- *
- * Como se simula: se recorre el arbol ya construido y
- *   - cada token que se encuentra se APILA          -> shift
- *   - al cerrar una regla se desapilan los simbolos que esa regla consumio y
- *     se apila el nombre de la regla en su lugar    -> reduce
- *   - al terminar                                   -> accept
- *
- * El resultado es una pila que se comporta igual que la de un analizador
- * ascendente, que es la que pide el enunciado.
- */
 public class RegistradorPila implements ParseTreeListener {
 
-    /**
-     * Tope de estados guardados. Un archivo grande genera decenas de miles de
-     * pasos y navegarlos de uno en uno no aporta nada, ademas de gastar memoria.
-     */
+    /** Tope de estados guardados, para no gastar memoria con archivos grandes. */
     public static final int MAX_ESTADOS = 4000;
 
     private final String[] nombresReglas;
@@ -65,7 +44,7 @@ public class RegistradorPila implements ParseTreeListener {
     public List<EstadoPila> getEstados() { return estados; }
     public boolean estaTruncado()        { return truncado; }
 
-    /* ------------------------- Listener ------------------------------ */
+    /* Listener */
 
     @Override
     public void enterEveryRule(ParserRuleContext ctx) {
@@ -112,7 +91,7 @@ public class RegistradorPila implements ParseTreeListener {
         agregar(EstadoPila.Operacion.REDUCE, detalle, ctx.getStart().getLine());
     }
 
-    /* ------------------------------------------------------------------ */
+
 
     private void aceptar() {
         agregar(EstadoPila.Operacion.ACEPTAR, "programa reconocido", 0);

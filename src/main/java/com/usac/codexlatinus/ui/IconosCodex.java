@@ -11,11 +11,9 @@ import java.awt.geom.Path2D;
 import java.util.function.BiConsumer;
 
 /**
- * Iconos de la barra de herramientas, dibujados con Java2D.
- *
- * Se generan por codigo en vez de cargarse desde archivos PNG por tres razones:
- * no hay que empaquetar recursos en el jar, se ven nitidos en cualquier
- * resolucion, y el color se ajusta al tema sin tener que reexportar imagenes.
+ * Iconos de la barra de herramientas dibujados con Java2D (en vez de PNG): no hay
+ * que empaquetar recursos, se ven nitidos en cualquier resolucion y el color se
+ * ajusta al tema sin reexportar imagenes.
  */
 public final class IconosCodex {
 
@@ -30,7 +28,6 @@ public final class IconosCodex {
     private IconosCodex() {
     }
 
-    /* ======================= ICONOS PUBLICOS ========================= */
 
     /** Hoja en blanco: nuevo archivo. */
     public static Icon nuevo() {
@@ -118,12 +115,8 @@ public final class IconosCodex {
         });
     }
 
-    /* ========================= INFRAESTRUCTURA ======================= */
 
-    /**
-     * Crea un icono a partir de una rutina de dibujo.
-     * El trazo y el suavizado se configuran una sola vez aqui.
-     */
+    /** Crea un icono a partir de una rutina de dibujo; trazo y suavizado se configuran aqui. */
     private static Icon dibujo(Color color, BiConsumer<Graphics2D, Color> rutina) {
         return new Icon() {
             @Override

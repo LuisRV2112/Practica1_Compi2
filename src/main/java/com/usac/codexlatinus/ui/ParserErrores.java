@@ -16,16 +16,7 @@ import java.awt.Color;
 import java.util.ArrayList;
 import java.util.List;
 
-/**
- * Marca los errores directamente sobre el codigo, con subrayado ondulado y un
- * tooltip que explica el problema al pasar el mouse por encima.
- *
- * Es mucho mas util que la tabla sola: en la tabla hay que leer un numero de
- * linea y buscarla; aca el error se ve donde esta.
- *
- * No vuelve a analizar nada. Recibe la lista de errores que ya produjo el
- * compilador y solo la traduce a marcas que RSyntaxTextArea sabe dibujar.
- */
+
 public class ParserErrores extends AbstractParser {
 
     private static final Color COLOR_LEXICO     = new Color(0xF44747);

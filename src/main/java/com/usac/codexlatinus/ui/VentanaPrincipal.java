@@ -18,14 +18,6 @@ import java.awt.event.WindowAdapter;
 import java.awt.event.WindowEvent;
 import java.nio.file.Path;
 
-/**
- * Ventana principal del IDE.
- *
- * Distribucion:
- *   - arriba  editor con numeros de linea y coloreado propio
- *   - abajo   pestañas con errores, AST en texto y consola
- *   - barra de estado con la posicion del cursor y el resultado del analisis
- */
 public class VentanaPrincipal extends JFrame {
 
     /** Tipo MIME propio con el que se registra nuestro coloreador. */
@@ -65,13 +57,8 @@ public class VentanaPrincipal extends JFrame {
         nuevoArchivo();
     }
 
-    /* ===================== CONSTRUCCION DE LA UI ====================== */
 
-    /**
-     * Registra ColoreadorCodex como el resaltador del tipo MIME propio.
-     * Esto es lo que hace que el coloreado salga de nuestro lexer y no de un
-     * lenguaje predefinido de la libreria.
-     */
+    /** Usa nuestro lexer para colorear en vez de uno predefinido de la libreria. */
     private void registrarColoreador() {
         AbstractTokenMakerFactory fabrica =
                 (AbstractTokenMakerFactory) TokenMakerFactory.getDefaultInstance();
@@ -299,10 +286,7 @@ public class VentanaPrincipal extends JFrame {
         indicadorEstado.setForeground(color);
     }
 
-    /**
-     * Muestra la cantidad de resultados en el titulo de cada pestaña, para no
-     * tener que abrirlas una por una para saber si hay algo adentro.
-     */
+    /** Muestra la cantidad de resultados en el titulo de cada pestaña. */
     private void actualizarTitulosPestanias(int errores, int simbolos, int pasos) {
         pestañas.setTitleAt(0, errores > 0 ? "Errores (" + errores + ")" : "Errores");
         pestañas.setTitleAt(1, simbolos > 0
@@ -322,7 +306,6 @@ public class VentanaPrincipal extends JFrame {
         setLocationRelativeTo(null);
     }
 
-    /* ========================== ACCIONES ============================== */
 
     private void nuevoArchivo() {
         if (!archivos.confirmarDescartarCambios(this, editor.getText())) {
@@ -402,10 +385,7 @@ public class VentanaPrincipal extends JFrame {
         pestañas.setSelectedIndex(3);
     }
 
-    /**
-     * Traduce el codigo actual. Analiza primero si aun no se ha hecho, y avisa
-     * si el codigo tiene errores: no tiene sentido traducir algo invalido.
-     */
+    /** Traduce el codigo actual, analizando primero si hace falta. */
     private String obtenerTraduccion() {
         if (compilador.getAst() == null) {
             analizar();
@@ -468,14 +448,7 @@ public class VentanaPrincipal extends JFrame {
         generarGraficaAst(GeneradorDot.Formato.SVG);
     }
 
-    /**
-     * Genera la grafica del AST en el formato pedido.
-     *
-     * El PNG se muestra dentro de la aplicacion. El SVG se abre en el navegador
-     * porque Swing no sabe dibujar SVG sin una libreria extra, y ademas el
-     * navegador da zoom y busqueda de texto, que es justo lo que hace falta
-     * cuando el arbol es grande.
-     */
+    /** Genera la grafica del AST; el PNG se muestra en la app, el SVG se abre en el navegador (Swing no dibuja SVG). */
     private void generarGraficaAst(GeneradorDot.Formato formato) {
         if (compilador.getAst() == null) {
             analizar();
@@ -514,14 +487,7 @@ public class VentanaPrincipal extends JFrame {
         }
     }
 
-    /**
-     * Abre un archivo con la aplicacion que el sistema tenga asociada.
-     *
-     * Se intenta primero con Desktop, que es la via estandar de Java, pero en
-     * varios escritorios de Linux no esta soportada; por eso el respaldo con
-     * xdg-open. Si ninguna funciona, al menos se le dice al usuario donde quedo
-     * el archivo.
-     */
+    /** Abre el archivo con Desktop; si no esta soportado (comun en Linux), recae en xdg-open. */
     private void abrirEnElSistema(Path archivo) {
         Path ruta = archivo.toAbsolutePath();
 
@@ -580,7 +546,6 @@ public class VentanaPrincipal extends JFrame {
                 "Acerca de", JOptionPane.INFORMATION_MESSAGE);
     }
 
-    /* ========================== AUXILIARES ============================ */
 
     private void marcarCambio() {
         archivos.marcarModificado();
@@ -650,7 +615,6 @@ public class VentanaPrincipal extends JFrame {
         }
     }
 
-    /* ============================ ARRANQUE =========================== */
 
     public static void lanzar() {
         // El tema se aplica ANTES de crear la ventana: Swing pinta cada

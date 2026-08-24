@@ -7,11 +7,7 @@ import java.util.List;
 
 /**
  * si (...) { } aliter (...) { } aliter { } finis;
- *
- * Todas las ramas van en una sola lista. La ultima puede ser la rama por
- * defecto (sin condicion). Tenerlas asi hace trivial la validacion de
- * "la funcion retorna en todos los caminos": basta con que retornen todas y
- * que exista la rama por defecto.
+ * Todas las ramas van en una lista; la ultima puede ser la rama por defecto (sin condicion).
  */
 public class Si extends Nodo implements Instruccion {
 

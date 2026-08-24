@@ -2,15 +2,6 @@ package com.usac.codexlatinus.ast;
 
 import java.util.Objects;
 
-/**
- * Sistema de tipos del lenguaje.
- *
- * La jerarquia de conversion implicita definida en el enunciado es:
- *      textum 5 > decimalis 4 > numerus 3 > littera 2 > bool 1
- * Al operar dos tipos compatibles el resultado toma SIEMPRE la jerarquia mas
- * alta. El textum es el unico incompatible con todas las operaciones salvo la
- * suma, donde se convierte en concatenacion.
- */
 public class Tipo {
 
     public enum Base {
@@ -84,10 +75,7 @@ public class Tipo {
         };
     }
 
-    /**
-     * Jerarquia del enunciado. Un valor mayor gana al combinar dos tipos.
-     * Los no primitivos devuelven 0: no participan en operaciones.
-     */
+    /** Un valor mayor gana al combinar dos tipos; los no primitivos devuelven 0. */
     public int getJerarquia() {
         return switch (base) {
             case TEXTUM    -> 5;

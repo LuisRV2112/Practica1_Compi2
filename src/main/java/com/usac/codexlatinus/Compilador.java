@@ -23,12 +23,8 @@ import org.antlr.v4.runtime.tree.ParseTree;
 import org.antlr.v4.runtime.tree.ParseTreeWalker;
 
 /**
- * Punto de entrada unico al compilador.
- *
- * Fase 1 (lista): analisis lexico y sintactico con ANTLR4.
- * Fase 2 (pendiente): construccion del AST propio.
- * Fase 3 (pendiente): tabla de simbolos y analisis semantico.
- * Fase 4 (pendiente): traduccion a PigLatin recorriendo el AST.
+ * Punto de entrada unico al compilador: lexico/sintactico con ANTLR4, AST propio,
+ * analisis semantico y traduccion a PigLatin.
  */
 public class Compilador {
 
@@ -39,12 +35,7 @@ public class Compilador {
     private List<EstadoPila> estadosPila = List.of();
     private CodexLatinusParser parser;
 
-    /**
-     * Analiza el codigo fuente. Los errores quedan disponibles en getErrores().
-     *
-     * @param codigoFuente contenido del archivo .lat
-     * @return true si el codigo quedo libre de errores
-     */
+    /** Analiza el codigo fuente; los errores quedan en getErrores(). Devuelve true si no hubo errores. */
     public boolean analizar(String codigoFuente) {
         errores.limpiar();
         arbolAntlr = null;
@@ -64,24 +55,14 @@ public class Compilador {
         parser.removeErrorListeners();
         parser.addErrorListener(new ErroresSintacticos(errores));
 
-        // La regla inicial de la gramatica
         arbolAntlr = parser.programa();
 
-        // Validaciones que se pueden hacer directo sobre el parse tree, sin
-        // necesitar la tabla de simbolos. Solo tienen sentido si el parseo
-        // llego a buen puerto.
+        // Solo tiene sentido seguir si el parseo llego a buen puerto.
         if (errores.parseoExitoso()) {
             new ParseTreeWalker().walk(new ValidadorFormaBooleana(errores), arbolAntlr);
-
-            // Pila de procesos: se simula recorriendo el arbol ya construido.
             estadosPila = RegistradorPila.registrar(parser, arbolAntlr);
-
-            // Fase 2: se descarta el parse tree de ANTLR y se arma el AST propio,
-            // que es sobre el que trabajan el semantico, la grafica y el traductor.
             ast = (Programa) new ConstructorAST().visit(arbolAntlr);
 
-            // Fase 3: analisis semantico. Llena la tabla de simbolos y verifica
-            // tipos, ambitos, retornos y rangos de arreglos.
             if (ast != null) {
                 AnalizadorSemantico semantico = new AnalizadorSemantico(errores);
                 ast.aceptar(semantico);
@@ -103,11 +84,7 @@ public class Compilador {
         return tablaSimbolos;
     }
 
-    /**
-     * Traduce el programa a PigLatin recorriendo el AST.
-     *
-     * @return el codigo traducido, o null si no hay AST (codigo con errores)
-     */
+    /** Traduce el programa a PigLatin recorriendo el AST; null si no hay AST. */
     public String traducirAPigLatin() {
         return ast == null ? null : new TraductorPigLatin().traducir(ast);
     }

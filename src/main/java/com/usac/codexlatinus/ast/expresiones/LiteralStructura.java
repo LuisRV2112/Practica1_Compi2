@@ -6,14 +6,9 @@ import com.usac.codexlatinus.ast.Visitante;
 import java.util.List;
 
 /**
- * Literal de structura:  { nombre: "Yennifer", edad: 999 }
- *
- * nombreTipo puede venir null cuando el literal aparece en una asignacion
- * (mi_selva.animales[1] = { ... }); en ese caso el tipo se deduce del destino
- * durante el analisis semantico.
- *
- * El enunciado exige validar que TODOS los atributos tengan valor explicito y
- * del tipo correcto, y que el orden no importe.
+ * Literal de structura: { nombre: "Yennifer", edad: 999 }. nombreTipo puede venir
+ * null en una asignacion (el tipo se deduce del destino). Todos los atributos deben
+ * tener valor explicito y del tipo correcto; el orden no importa.
  */
 public class LiteralStructura extends Expresion {
 

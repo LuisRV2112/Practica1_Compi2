@@ -1,16 +1,4 @@
 package com.usac.codexlatinus.ast.expresiones;
-
-/**
- * Operadores del lenguaje. Cada uno conoce su simbolo y su categoria, que es
- * lo que decide las reglas de tipos en el analisis semantico:
- *
- *   ARITMETICO  el resultado toma la jerarquia mas alta de los operandos
- *   RELACIONAL  el resultado siempre es bool
- *   LOGICO      ambos operandos deben ser bool y el resultado es bool
- *
- * Los simbolos NO cambian al traducir a PigLatin (solo identificadores y
- * palabras reservadas), por eso se guarda el simbolo tal cual.
- */
 public enum Operador {
 
     SUMA("+", Categoria.ARITMETICO),

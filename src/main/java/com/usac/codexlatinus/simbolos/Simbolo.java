@@ -2,13 +2,6 @@ package com.usac.codexlatinus.simbolos;
 
 import com.usac.codexlatinus.ast.Tipo;
 
-/**
- * Base de todo lo que se registra en la tabla de simbolos.
- *
- * Guarda tambien el nombre y el nivel del ambito donde fue declarado, porque
- * el enunciado pide graficar la tabla y ahi hay que mostrar el alcance de cada
- * variable y funcion.
- */
 public abstract class Simbolo {
 
     public enum Categoria {

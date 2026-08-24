@@ -16,13 +16,7 @@ import java.awt.Font;
 import java.util.ArrayList;
 import java.util.List;
 
-/**
- * Grafica de la tabla de simbolos que pide el enunciado.
- *
- * Muestra todos los simbolos declarados durante el analisis, incluidos los de
- * ambitos que ya se cerraron: la tabla lleva un historial justo para esto,
- * porque si no, al terminar el recorrido solo quedarian los globales.
- */
+/** Grafica de la tabla de simbolos: muestra todos los declarados, incluidos los de ambitos ya cerrados. */
 public class PanelTablaSimbolos extends JPanel {
 
     private final Modelo modelo = new Modelo();
@@ -63,7 +57,6 @@ public class PanelTablaSimbolos extends JPanel {
         modelo.reemplazar(List.of());
     }
 
-    /* ------------------------------------------------------------------ */
 
     private static class Modelo extends AbstractTableModel {
 

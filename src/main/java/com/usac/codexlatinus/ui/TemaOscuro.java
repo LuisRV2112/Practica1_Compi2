@@ -11,21 +11,6 @@ import javax.swing.plaf.metal.MetalLookAndFeel;
 import java.awt.Color;
 import java.awt.Font;
 
-/**
- * Deja toda la ventana en modo oscuro.
- *
- * El problema que resuelve: el editor y los paneles propios ya se pintaban
- * oscuros, pero los componentes de Swing (barra de menu, pestañas, botones,
- * encabezados de tabla, barras de desplazamiento) los dibuja el look and feel,
- * y el que trae Java por defecto (Metal) los pinta en gris claro. El resultado
- * era una ventana oscura con las orillas blancas.
- *
- * Se intenta primero con FlatLaf, que es el que mejor se ve. Si no esta
- * disponible NO se cae al gris de siempre: se recolorea Metal completo con un
- * tema propio, de modo que la aplicacion queda oscura aunque falte la
- * dependencia. Asi la apariencia no depende de que Maven haya podido bajar
- * la libreria.
- */
 public final class TemaOscuro {
 
     /* Paleta base, la misma que usa el editor para que todo combine. */
@@ -41,12 +26,7 @@ public final class TemaOscuro {
     private TemaOscuro() {
     }
 
-    /**
-     * Aplica el mejor tema oscuro disponible.
-     *
-     * @return el nombre del tema aplicado, util para dejarlo en la consola y
-     *         saber cual se esta usando sin tener que adivinar
-     */
+    /** Aplica el mejor tema oscuro disponible y devuelve su nombre. */
     public static String aplicar() {
         String aplicado = intentarFlatLaf();
         if (aplicado == null) {
@@ -57,13 +37,7 @@ public final class TemaOscuro {
         return aplicado;
     }
 
-    /**
-     * Pone en español los textos que Swing trae dentro de sus dialogos.
-     *
-     * Se fijan a mano en vez de confiar en el idioma del sistema, porque
-     * depende de la configuracion regional de cada maquina y del JDK que se
-     * use; asi la aplicacion se ve igual en cualquier lado.
-     */
+    /** Pone en español los textos de los dialogos de Swing (no depende de la config. regional). */
     private static void textosEnEspaniol() {
         UIManager.put("OptionPane.yesButtonText", "Si");
         UIManager.put("OptionPane.noButtonText", "No");
@@ -95,10 +69,7 @@ public final class TemaOscuro {
         UIManager.put("FileChooser.acceptAllFileFilterText", "Todos los archivos");
     }
 
-    /**
-     * FlatLaf se carga por reflexion a proposito: asi el proyecto compila y
-     * corre aunque la dependencia no este en el classpath.
-     */
+    /** Carga FlatLaf por reflexion para que el proyecto compile y corra aunque falte la dependencia. */
     private static String intentarFlatLaf() {
         try {
             Class<?> clase = Class.forName("com.formdev.flatlaf.FlatDarkLaf");
@@ -109,13 +80,7 @@ public final class TemaOscuro {
         }
     }
 
-    /**
-     * Respaldo: Metal recoloreado.
-     *
-     * Metal deja cambiar su paleta completa con un MetalTheme, que es lo que
-     * realmente elimina los grises claros. Cambiar solo las claves de UIManager
-     * no alcanza, porque Metal pinta muchos bordes con los colores del tema.
-     */
+    /** Respaldo: recolorea Metal con un MetalTheme propio (cambiar solo las claves de UIManager no alcanza). */
     private static String aplicarMetalOscuro() {
         try {
             MetalLookAndFeel.setCurrentTheme(new TemaMetalOscuro());
@@ -126,11 +91,7 @@ public final class TemaOscuro {
         }
     }
 
-    /**
-     * Claves que conviene fijar pase lo que pase.
-     * Con FlatLaf casi todas ya vienen bien; con Metal son las que terminan de
-     * quitar el gris de pestañas, tablas y barras de desplazamiento.
-     */
+    /** Claves de UIManager a fijar pase lo que pase (necesarias sobre todo con Metal). */
     private static void ajustesComunes() {
         poner("control", FONDO_PANEL);
         poner("Panel.background", FONDO_PANEL);
@@ -233,16 +194,9 @@ public final class TemaOscuro {
         UIManager.put(clave, new ColorUIResource(color));
     }
 
-    /* ================== TEMA DE METAL RECOLOREADO ==================== */
 
-    /**
-     * Paleta oscura para Metal.
-     *
-     * Los tres "primary" son los colores de seleccion y resalte; los tres
-     * "secondary" son los del fondo, bordes y sombras. Metal los usa en todas
-     * partes, asi que cambiarlos aqui es lo que hace desaparecer el gris claro
-     * de las orillas.
-     */
+
+    /** Paleta oscura para Metal: los "primary" son seleccion/resalte, los "secondary" fondo/bordes/sombras. */
     private static class TemaMetalOscuro extends DefaultMetalTheme {
 
         private static final ColorUIResource PRIMARIO_1   = new ColorUIResource(0x094771);

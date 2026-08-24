@@ -4,10 +4,6 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 
-/**
- * Coleccion central de errores. Todas las fases del compilador
- * (lexica, sintactica y semantica) reportan aqui.
- */
 public class ListaErrores {
 
     private final List<ErrorCompilacion> errores = new ArrayList<>();

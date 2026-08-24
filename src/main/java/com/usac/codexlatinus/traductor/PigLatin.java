@@ -1,21 +1,5 @@
 package com.usac.codexlatinus.traductor;
 
-/**
- * Reglas de transformacion de una palabra a PigLatin.
- *
- * Ley de Consonantes: si empieza con una o mas consonantes, se mueven al final
- * y se agrega 'ay'.
- *      fuerza -> uerzafay        tabla -> ablatay
- *
- * Ley de Vocales: si empieza con vocal, solo se agrega 'way'.
- *      inicio -> inicioway       archivo -> archivoway
- *
- * Ley Porcina: las funciones especiales cambian de simbolo.
- *      <<  ->  %OINK_OINK        >>  ->  %OINK
- *
- * Solo se traducen identificadores y palabras reservadas. Los simbolos del
- * lenguaje, los numeros y el contenido de las cadenas quedan igual.
- */
 public final class PigLatin {
 
     public static final String LEER     = "%OINK_OINK";
@@ -26,13 +10,7 @@ public final class PigLatin {
     private PigLatin() {
     }
 
-    /**
-     * Aplica la ley que corresponda segun con que empieza la palabra.
-     *
-     * Se busca la primera vocal: todo lo que este antes es el grupo de
-     * consonantes que se mueve al final. Asi funciona igual con una consonante
-     * (fuerza) que con varias (tres -> estray).
-     */
+    /** Busca la primera vocal y mueve al final todo lo anterior (el grupo de consonantes). */
     public static String traducir(String palabra) {
         if (palabra == null || palabra.isEmpty()) {
             return palabra;

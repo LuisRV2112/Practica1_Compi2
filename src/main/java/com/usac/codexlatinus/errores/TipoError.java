@@ -1,8 +1,5 @@
 package com.usac.codexlatinus.errores;
 
-/**
- * Clasificacion de los errores que puede reportar el compilador.
- */
 public enum TipoError {
     LEXICO("Lexico"),
     SINTACTICO("Sintactico"),

@@ -4,16 +4,7 @@ import com.usac.codexlatinus.ast.declaraciones.*;
 import com.usac.codexlatinus.ast.expresiones.*;
 import com.usac.codexlatinus.ast.instrucciones.*;
 
-/**
- * Patron Visitante para recorrer el AST con logica.
- *
- * Lo usan el analisis semantico (T = Tipo) y el traductor a PigLatin
- * (T = String). La grafica del AST NO lo usa: le basta con getEtiqueta() y
- * getHijos() de Nodo.
- *
- * Al ser una interfaz, agregar un nodo nuevo obliga al compilador a marcar
- * todos los visitantes que faltan por actualizar.
- */
+
 public interface Visitante<T> {
 
     T visitarPrograma(Programa nodo);

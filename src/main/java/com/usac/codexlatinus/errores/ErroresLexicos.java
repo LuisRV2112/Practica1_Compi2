@@ -5,15 +5,6 @@ import org.antlr.v4.runtime.Lexer;
 import org.antlr.v4.runtime.RecognitionException;
 import org.antlr.v4.runtime.Recognizer;
 
-/**
- * Captura los errores que ANTLR reporta durante el analisis lexico.
- * Se conecta al lexer con:
- *     lexer.removeErrorListeners();
- *     lexer.addErrorListener(new ErroresLexicos(listaErrores));
- *
- * Es importante remover los listeners por defecto, porque de lo contrario
- * ANTLR imprime los errores en consola en ingles y no quedan registrados.
- */
 public class ErroresLexicos extends BaseErrorListener {
 
     private final ListaErrores errores;
@@ -41,10 +32,7 @@ public class ErroresLexicos extends BaseErrorListener {
         );
     }
 
-    /**
-     * En errores lexicos ANTLR no entrega un token (offendingSymbol viene en null),
-     * asi que el lexema se recupera del texto que el lexer alcanzo a consumir.
-     */
+    /** offendingSymbol viene null en errores lexicos; el lexema se recupera de lo que el lexer consumio. */
     private String extraerLexema(Recognizer<?, ?> recognizer, String mensaje) {
         if (recognizer instanceof Lexer lexer) {
             String texto = lexer.getErrorDisplay(

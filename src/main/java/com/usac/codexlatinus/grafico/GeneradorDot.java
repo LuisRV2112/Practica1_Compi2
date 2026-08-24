@@ -8,22 +8,6 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.concurrent.TimeUnit;
 
-/**
- * Genera la grafica del AST en formato DOT (Graphviz).
- *
- * Como Nodo expone getEtiqueta() y getHijos(), todo el recorrido es una sola
- * funcion recursiva: no hace falta un metodo por cada tipo de nodo, y agregar
- * un nodo nuevo al AST no obliga a tocar esta clase.
- *
- * Se puede exportar a PNG o a SVG:
- *   PNG  comodo para arboles chicos, se puede mostrar dentro de la aplicacion
- *   SVG  es vectorial, asi que un arbol grande se puede acercar sin que se
- *        pixele; se abre en el navegador, que ademas permite buscar texto
- *
- * Requiere graphviz instalado:
- *      sudo dnf install graphviz
- * Si no esta, igual se genera el .dot y se puede abrir en https://dreampuf.github.io/GraphvizOnline
- */
 public class GeneradorDot {
 
     /** Formatos de salida soportados. */
@@ -106,15 +90,7 @@ public class GeneradorDot {
         return destino;
     }
 
-    /**
-     * Genera la imagen invocando graphviz.
-     *
-     * @param raiz     raiz del AST
-     * @param carpeta  donde dejar los archivos
-     * @param nombre   nombre base, sin extension
-     * @param formato  PNG o SVG
-     * @return la ruta de la imagen, o null si graphviz no esta instalado
-     */
+    /** Genera la imagen invocando graphviz; devuelve null si no esta instalado. */
     public Path generarImagen(Nodo raiz, Path carpeta, String nombre, Formato formato)
             throws IOException, InterruptedException {
 

@@ -11,20 +11,7 @@ import com.usac.codexlatinus.ast.instrucciones.*;
 import java.util.ArrayList;
 import java.util.List;
 
-/**
- * Traduce el programa a PigLatin RECORRIENDO EL AST.
- *
- * El enunciado es explicito en esto: "recorriendo el AST necesariamente, no se
- * aceptara una traduccion con replace o con regex". Por eso este traductor
- * implementa Visitante<String>: cada nodo sabe reconstruir su propio texto y va
- * traduciendo los identificadores y las palabras reservadas a medida que baja
- * por el arbol.
- *
- * Que se traduce y que no:
- *   - identificadores y palabras reservadas  -> PigLatin
- *   - << y >>                                -> %OINK_OINK y %OINK
- *   - simbolos, numeros y texto entre comillas -> quedan igual
- */
+
 public class TraductorPigLatin implements Visitante<String> {
 
     private static final String SANGRIA = "    ";
@@ -40,7 +27,7 @@ public class TraductorPigLatin implements Visitante<String> {
         return programa.aceptar(this);
     }
 
-    /* ========================== PROGRAMA ============================= */
+    /* PROGRAMA */
 
     @Override
     public String visitarPrograma(Programa nodo) {
@@ -70,7 +57,7 @@ public class TraductorPigLatin implements Visitante<String> {
         return salida.toString();
     }
 
-    /* ======================== DECLARACIONES ========================== */
+    /* DECLARACIONES  */
 
     @Override
     public String visitarDeclaracionVariable(DeclaracionVariable nodo) {
@@ -129,7 +116,7 @@ public class TraductorPigLatin implements Visitante<String> {
                 + tipo(nodo.getTipo()) + ';';
     }
 
-    /* ========================== FUNCIONES ============================ */
+    /* FUNCIONES */
 
     @Override
     public String visitarFuncion(Funcion nodo) {
@@ -174,7 +161,7 @@ public class TraductorPigLatin implements Visitante<String> {
         return palabra("esto") + ' ' + palabra(nodo.getNombre()) + " : " + tipo(nodo.getTipo());
     }
 
-    /* ========================= INSTRUCCIONES ========================= */
+    /* INSTRUCCIONES  */
 
     @Override
     public String visitarAsignacion(Asignacion nodo) {
@@ -277,7 +264,7 @@ public class TraductorPigLatin implements Visitante<String> {
         return sangria() + PigLatin.LEER;
     }
 
-    /* ========================== EXPRESIONES ========================== */
+    /*  EXPRESIONES  */
 
     @Override
     public String visitarLiteral(Literal nodo) {
@@ -358,7 +345,7 @@ public class TraductorPigLatin implements Visitante<String> {
         return tipo(nodo.getTipoElemento()) + '[' + nodo.getDimension().aceptar(this) + ']';
     }
 
-    /* ========================== AUXILIARES =========================== */
+    /* AUXILIARES*/
 
     /** Traduce una palabra reservada o un identificador. */
     private String palabra(String texto) {
@@ -387,15 +374,7 @@ public class TraductorPigLatin implements Visitante<String> {
                 : operador.getSimbolo();
     }
 
-    /**
-     * Formatea un nodo cuando se usa como INSTRUCCION.
-     *
-     * IncrementoDecremento y LlamadaFuncion son Expresion e Instruccion a la
-     * vez. Sus metodos visitar* generan la forma de expresion (x++), que es la
-     * que se necesita dentro de un per o de una asignacion. Al usarse como
-     * instruccion suelta les falta la sangria y el punto y coma, y eso es lo
-     * que se agrega aqui.
-     */
+    /** IncrementoDecremento y LlamadaFuncion son Expresion e Instruccion a la vez; aqui se les agrega sangria y ';'. */
     private String instruccion(Nodo nodo) {
         String texto = nodo.aceptar(this);
         if (nodo instanceof IncrementoDecremento || nodo instanceof LlamadaFuncion) {
@@ -419,10 +398,7 @@ public class TraductorPigLatin implements Visitante<String> {
         return salida.toString();
     }
 
-    /**
-     * Genera un nodo para ponerlo dentro de una linea: sin sangria al inicio y
-     * sin el punto y coma del final. Se usa en las tres partes del ciclo per.
-     */
+    /** Genera un nodo sin sangria ni ';' final, para las tres partes del ciclo per. */
     private String enLinea(Nodo nodo) {
         if (nodo == null) {
             return "";

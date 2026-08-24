@@ -7,11 +7,8 @@ import com.usac.codexlatinus.ast.instrucciones.Instruccion;
 import java.util.List;
 
 /**
- * structura Nombre { campos } finis;
- *
- * Puede aparecer en VARIABILES> (global) o dentro del bloque VARIABILES[ ] de
- * una funcion (local). El enunciado exige validar que no se repitan los nombres
- * de los atributos.
+ * structura Nombre { campos } finis; puede ir en VARIABILES> (global) o
+ * VARIABILES[ ] de una funcion (local). Los nombres de atributos no se pueden repetir.
  */
 public class DeclaracionStructura extends Nodo implements Instruccion {
 

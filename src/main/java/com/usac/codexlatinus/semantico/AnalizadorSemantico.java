@@ -13,28 +13,9 @@ import com.usac.codexlatinus.simbolos.*;
 import java.util.ArrayList;
 import java.util.List;
 
-/**
- * Analisis semantico: llena la tabla de simbolos y verifica tipos.
- *
- * Devuelve Tipo en cada visita: para las expresiones es el tipo del valor, y
- * para las instrucciones es VACIO. Cuando algo falla se devuelve Tipo.ERROR,
- * que el resto del analisis deja pasar en silencio para no encadenar un error
- * detras de otro por la misma causa.
- *
- * El recorrido se hace en dos pasadas sobre las declaraciones globales:
- *   1. structuras y firmas de funciones
- *   2. valores iniciales y cuerpos
- * Asi una funcion puede llamar a otra declarada mas abajo, y una variable puede
- * usar una structura sin importar el orden en que aparezcan.
- */
 public class AnalizadorSemantico implements Visitante<Tipo> {
 
-    /**
-     * El enunciado dice que el textum "solo se puede concatenar con los otros
-     * (con una suma)", lo que dejaria fuera incluso comparar dos textum con ==.
-     * Se sigue esa regla al pie de la letra; si el auxiliar aclara que si se
-     * pueden comparar, basta con poner esto en true.
-     */
+    /** El enunciado exige que textum solo se concatene con '+'; poner en true si se permite comparar. */
     private static final boolean PERMITIR_COMPARAR_TEXTUM = false;
 
     private final ListaErrores errores;
@@ -57,7 +38,7 @@ public class AnalizadorSemantico implements Visitante<Tipo> {
         return tabla;
     }
 
-    /* ====================== RECORRIDO PRINCIPAL ====================== */
+    /* RECORRIDO PRINCIPAL */
 
     @Override
     public Tipo visitarPrograma(Programa nodo) {
@@ -94,7 +75,7 @@ public class AnalizadorSemantico implements Visitante<Tipo> {
         return Tipo.VACIO;
     }
 
-    /* ========================== STRUCTURAS =========================== */
+    /*  STRUCTURAS  */
 
     private void registrarStructura(DeclaracionStructura nodo) {
         SimboloStructura simbolo = new SimboloStructura(
@@ -135,7 +116,7 @@ public class AnalizadorSemantico implements Visitante<Tipo> {
         return nodo.getTipoCompleto();
     }
 
-    /* =========================== FUNCIONES =========================== */
+    /*  FUNCIONES  */
 
     private void registrarFirmaFuncion(Funcion nodo) {
         List<SimboloVariable> parametros = new ArrayList<>();
@@ -205,7 +186,7 @@ public class AnalizadorSemantico implements Visitante<Tipo> {
         return nodo.getTipo();
     }
 
-    /* ========================= DECLARACIONES ========================= */
+    /*  DECLARACIONES */
 
     @Override
     public Tipo visitarDeclaracionVariable(DeclaracionVariable nodo) {
@@ -289,7 +270,7 @@ public class AnalizadorSemantico implements Visitante<Tipo> {
         return Tipo.VACIO;
     }
 
-    /* ========================= INSTRUCCIONES ========================= */
+    /*  INSTRUCCIONES  */
 
     @Override
     public Tipo visitarAsignacion(Asignacion nodo) {
@@ -445,7 +426,7 @@ public class AnalizadorSemantico implements Visitante<Tipo> {
         return Tipo.VACIO;
     }
 
-    /* ========================== EXPRESIONES ========================== */
+    /*  EXPRESIONES */
 
     @Override
     public Tipo visitarLiteral(Literal nodo) {
@@ -764,10 +745,7 @@ public class AnalizadorSemantico implements Visitante<Tipo> {
         return resultado;
     }
 
-    /**
-     * El enunciado pide validar que todos los atributos tengan valor explicito y
-     * del tipo adecuado, y que el orden no importe.
-     */
+
     private void validarCamposDelLiteral(LiteralStructura nodo, SimboloStructura structura) {
         List<String> vistos = new ArrayList<>();
 
@@ -806,14 +784,7 @@ public class AnalizadorSemantico implements Visitante<Tipo> {
         }
     }
 
-    /**
-     * Caso especial de la reserva de arreglo con un tipo de usuario.
-     *
-     * 'animales: Animal[7]' es sintacticamente identico a leer un arreglo
-     * llamado Animal, asi que la gramatica no puede distinguirlos. Aqui si:
-     * si el campo fue declarado con 'series' y el nombre base corresponde a una
-     * structura conocida, entonces es una reserva y no un acceso.
-     */
+    /** 'animales: Animal[7]' es ambiguo en la gramatica con un acceso; aqui se distingue por el campo y el tipo. */
     private Tipo tipoDelValorDeCampo(AsignacionCampo asignacion, CampoStructura campo) {
         Expresion valor = asignacion.getValor();
 
@@ -856,7 +827,7 @@ public class AnalizadorSemantico implements Visitante<Tipo> {
         return Tipo.arreglo(nodo.getTipoElemento());
     }
 
-    /* ===================== VALIDACIONES DE APOYO ===================== */
+    /* VALIDACIONES DE APOYO*/
 
     /** La condicion de un si o de un ciclo debe ser estrictamente bool. */
     private void verificarCondicion(Expresion condicion, String contexto) {
@@ -871,15 +842,7 @@ public class AnalizadorSemantico implements Visitante<Tipo> {
         }
     }
 
-    /**
-     * Compatibilidad para asignar.
-     *
-     * Se permite ampliar dentro de la familia numerica (littera -> numerus ->
-     * decimalis) porque el enunciado usa 'esto mi_float : decimalis 12.4;
-     * mi_float = 17 / 2;' donde una division de numerus cae en un decimalis.
-     * En cambio bool y textum exigen coincidencia exacta: no tiene sentido
-     * meter un numero en un bool ni al reves.
-     */
+    /** Permite ampliar en la familia numerica (littera -> numerus -> decimalis); bool y textum exigen tipo exacto. */
     private void verificarAsignable(Tipo destino, Tipo valor, String lexema, String queSeAsigna,
                                     int linea, int columna) {
         if (destino == null || valor == null || destino.esError() || valor.esError()) {
@@ -957,10 +920,7 @@ public class AnalizadorSemantico implements Visitante<Tipo> {
         tabla.cerrarAmbito();
     }
 
-    /**
-     * Codigo no rastreable: lo que viene despues de un reddere, un perge o un
-     * interrumpe nunca se va a ejecutar. El enunciado lo pide explicitamente.
-     */
+
     private void revisarCodigoNoRastreable(List<Instruccion> cuerpo) {
         for (int i = 0; i < cuerpo.size() - 1; i++) {
             Instruccion instruccion = cuerpo.get(i);
@@ -996,12 +956,7 @@ public class AnalizadorSemantico implements Visitante<Tipo> {
         return "'reddere'";
     }
 
-    /**
-     * Determina si un bloque retorna por todos los caminos posibles.
-     *
-     * Los ciclos NO cuentan: su condicion podria ser falsa desde el inicio y el
-     * cuerpo no ejecutarse nunca.
-     */
+    /** Retorna por todos los caminos; los ciclos no cuentan (la condicion podria ser falsa desde el inicio). */
     private boolean siempreRetorna(List<Instruccion> cuerpo) {
         for (Instruccion instruccion : cuerpo) {
             if (instruccion instanceof Reddere) {

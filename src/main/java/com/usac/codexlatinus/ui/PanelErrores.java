@@ -21,12 +21,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.function.IntConsumer;
 
-/**
- * Tabla con los errores lexicos, sintacticos y semanticos.
- *
- * Doble clic sobre una fila salta a la linea del error en el editor, que es lo
- * que vuelve util el reporte durante la demostracion.
- */
+
 public class PanelErrores extends JPanel {
 
     private final ModeloErrores modelo = new ModeloErrores();

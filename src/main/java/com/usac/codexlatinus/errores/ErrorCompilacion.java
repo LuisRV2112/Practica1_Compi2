@@ -1,9 +1,5 @@
 package com.usac.codexlatinus.errores;
 
-/**
- * Representa un error individual detectado durante la compilacion.
- * Se usa tanto para la tabla de errores de la interfaz como para el reporte HTML.
- */
 public class ErrorCompilacion {
 
     private final TipoError tipo;

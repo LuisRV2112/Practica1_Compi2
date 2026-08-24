@@ -14,18 +14,11 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Convierte el parse tree de ANTLR en el AST propio.
- *
- * El parse tree de ANTLR guarda cada parentesis, cada punto y coma y un nivel
- * por cada grado de precedencia de las expresiones. Sirve para reconocer, pero
- * es imposible de graficar y muy incomodo de recorrer. Aqui se descarta todo
- * ese ruido y queda un arbol con un nodo por concepto del lenguaje.
- *
- * Devuelve Nodo en todos los metodos; quien llama castea al tipo que espera.
+ * Convierte el parse tree de ANTLR (ruidoso: parentesis, precedencia, etc.) en un
+ * AST propio con un nodo por concepto del lenguaje. Devuelve Nodo; quien llama castea.
  */
 public class ConstructorAST extends CodexLatinusBaseVisitor<Nodo> {
 
-    /* ==================== PROGRAMA Y SECCIONES ======================== */
 
     @Override
     public Nodo visitPrograma(CodexLatinusParser.ProgramaContext ctx) {
@@ -58,12 +51,10 @@ public class ConstructorAST extends CodexLatinusBaseVisitor<Nodo> {
         return visitChildren(ctx);
     }
 
-    // Nota: no se sobrescribe visitInstruccion porque todas las alternativas de
-    // esa regla estan etiquetadas y ANTLR no genera el metodo base. Cada
-    // etiqueta (instSi, instDum, ...) cae en visitChildren, que baja a la
-    // subregla y devuelve su nodo gracias a aggregateResult.
+    // No se sobrescribe visitInstruccion: sus alternativas estan etiquetadas y
+    // caen en visitChildren, que baja a la subregla via aggregateResult.
 
-    /* ======================== ESTRUCTURAS ============================= */
+    /* ESTRUCTURAS */
 
     @Override
     public Nodo visitDeclStructura(CodexLatinusParser.DeclStructuraContext ctx) {
@@ -138,7 +129,7 @@ public class ConstructorAST extends CodexLatinusBaseVisitor<Nodo> {
         return new AsignacionCampo(ctx.ID().getText(), reserva, linea(ctx), columna(ctx));
     }
 
-    /* ======================= DECLARACIONES =========================== */
+    /* DECLARACIONES */
 
     @Override
     public Nodo visitVarSimple(CodexLatinusParser.VarSimpleContext ctx) {
@@ -198,7 +189,7 @@ public class ConstructorAST extends CodexLatinusBaseVisitor<Nodo> {
         return valores;
     }
 
-    /* ========================= FUNCIONES ============================= */
+    /* FUNCIONES  */
 
     @Override
     public Nodo visitFuncionActio(CodexLatinusParser.FuncionActioContext ctx) {
@@ -251,7 +242,7 @@ public class ConstructorAST extends CodexLatinusBaseVisitor<Nodo> {
         return lista;
     }
 
-    /* ======================== INSTRUCCIONES ========================== */
+    /*  INSTRUCCIONES  */
 
     @Override
     public Nodo visitAsignacionSimple(CodexLatinusParser.AsignacionSimpleContext ctx) {
@@ -384,7 +375,7 @@ public class ConstructorAST extends CodexLatinusBaseVisitor<Nodo> {
         return new LlamadaFuncion(ctx.ID().getText(), argumentos, linea(ctx), columna(ctx));
     }
 
-    /* ========================= EXPRESIONES =========================== */
+    /* EXPRESIONES  */
 
     @Override
     public Nodo visitExprAgrupacion(CodexLatinusParser.ExprAgrupacionContext ctx) {
@@ -489,7 +480,7 @@ public class ConstructorAST extends CodexLatinusBaseVisitor<Nodo> {
         return new Literal(false, Tipo.BOOL, linea(ctx), columna(ctx));
     }
 
-    /* ========================== AUXILIARES =========================== */
+    /* AUXILIARES */
 
     /** Construye un Acceso con toda su cadena de sufijos. */
     private Acceso acceso(CodexLatinusParser.AccesorContext ctx) {

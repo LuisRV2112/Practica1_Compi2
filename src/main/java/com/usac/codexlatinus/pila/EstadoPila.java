@@ -3,13 +3,7 @@ package com.usac.codexlatinus.pila;
 import java.util.ArrayList;
 import java.util.List;
 
-/**
- * Una foto de la pila despues de una operacion del analizador.
- *
- * El enunciado pide poder avanzar y retroceder paso a paso viendo cada estado y
- * el log de operaciones que llevo hasta ahi, asi que se guarda la pila completa
- * en cada paso en vez de recalcularla.
- */
+/** Foto de la pila despues de una operacion del analizador, para poder avanzar/retroceder paso a paso. */
 public class EstadoPila {
 
     public enum Operacion {

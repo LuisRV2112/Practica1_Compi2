@@ -5,12 +5,7 @@ import com.usac.codexlatinus.ast.Visitante;
 
 import java.util.List;
 
-/**
- * perge (continue) e interrumpe (break).
- *
- * El enunciado exige que solo aparezcan dentro de un ciclo; eso lo valida el
- * analisis semantico llevando la cuenta de cuantos ciclos hay abiertos.
- */
+/** perge (continue) e interrumpe (break); solo validos dentro de un ciclo. */
 public class ControlCiclo extends Nodo implements Instruccion {
 
     private final boolean interrumpe;   // true = interrumpe, false = perge

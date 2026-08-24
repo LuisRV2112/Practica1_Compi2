@@ -2,14 +2,6 @@ package com.usac.codexlatinus.simbolos;
 
 import com.usac.codexlatinus.ast.Tipo;
 
-/**
- * Variable, parametro o arreglo.
- *
- * En los arreglos se guarda la dimension YA EVALUADA cuando se pudo calcular en
- * tiempo de compilacion. El enunciado pide reportar error si un indice se sale
- * del rango declarado "si la expresion se puede evaluar", y sin este dato esa
- * validacion es imposible.
- */
 public class SimboloVariable extends Simbolo {
 
     private final Categoria categoria;

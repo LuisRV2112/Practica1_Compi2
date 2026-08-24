@@ -12,26 +12,7 @@ import javax.swing.text.Segment;
 import java.util.ArrayList;
 import java.util.List;
 
-/**
- * Coloreado de sintaxis del editor.
- *
- * El ingeniero indico que el coloreado debe salir del analisis lexico propio y
- * no de un plugin, asi que esta clase NO usa las palabras predefinidas de
- * RSyntaxTextArea: corre nuestro CodexLatinusLexer sobre cada linea y traduce
- * cada token de ANTLR al color que le corresponde.
- *
- * Consecuencia practica: si se agrega una palabra reservada a la gramatica,
- * el editor la colorea automaticamente sin tocar esta clase.
- *
- * RSyntaxTextArea pide los tokens linea por linea y exige que la lista cubra la
- * linea COMPLETA sin huecos. Por eso:
- *   - los espacios y comentarios viajan por el canal oculto de ANTLR, para
- *     poder verlos aqui (el parser los sigue ignorando)
- *   - los caracteres que el lexer no reconoce se rellenan como token de error,
- *     que ademas es justo lo que se quiere resaltar en rojo
- *   - el comentario de bloque ## ... ## se maneja aparte, porque abarca varias
- *     lineas y RSyntaxTextArea solo da una a la vez
- */
+
 public class ColoreadorCodex extends AbstractTokenMaker {
 
     /** Marca de "esta linea empezo dentro de un comentario de bloque". */
@@ -105,10 +86,7 @@ public class ColoreadorCodex extends AbstractTokenMaker {
         return firstToken;
     }
 
-    /**
-     * Corre el lexer de ANTLR sobre un tramo de la linea y emite un token de
-     * color por cada token reconocido, rellenando los huecos con error.
-     */
+    /** Corre el lexer sobre un tramo de la linea y emite un token de color por cada uno, huecos como error. */
     private void colorearConLexer(Segment texto, int desde, int hasta, int desplazamiento) {
         String fragmento = new String(texto.array, desde, hasta - desde);
 
@@ -232,11 +210,7 @@ public class ColoreadorCodex extends AbstractTokenMaker {
         };
     }
 
-    /**
-     * Envoltura de addToken que calcula el desplazamiento en el documento.
-     * RSyntaxTextArea trabaja con indices sobre el arreglo del Segment, pero
-     * necesita saber a que posicion del documento corresponde cada token.
-     */
+    /** addToken calculando la posicion en el documento a partir del offset del Segment. */
     private void agregar(Segment texto, int inicio, int fin, int tipo, int desplazamiento) {
         if (fin < inicio) {
             return;

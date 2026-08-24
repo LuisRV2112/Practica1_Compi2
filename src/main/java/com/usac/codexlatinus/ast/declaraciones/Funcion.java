@@ -8,12 +8,10 @@ import com.usac.codexlatinus.ast.instrucciones.Instruccion;
 import java.util.List;
 
 /**
- * actio nombre(params) { ... } finis;          -- sin retorno (tipoRetorno = VACIO)
- * ratio tipo nombre(params) { ... } finis;     -- con retorno
- *
- * Las declaraciones locales van aparte del cuerpo porque solo pueden aparecer
- * en el bloque VARIABILES[ ], al inicio. Tenerlas separadas hace que la
- * validacion "no se declara dentro de estructuras de control" salga sola.
+ * actio nombre(params) { ... } finis;  (sin retorno, tipoRetorno = VACIO)
+ * ratio tipo nombre(params) { ... } finis;  (con retorno)
+ * Las declaraciones locales van aparte del cuerpo porque solo pueden ir al inicio,
+ * en el bloque VARIABILES[ ].
  */
 public class Funcion extends Nodo {
 

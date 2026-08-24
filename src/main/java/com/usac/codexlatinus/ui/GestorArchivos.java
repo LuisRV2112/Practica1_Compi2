@@ -10,15 +10,6 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 
-/**
- * Gestion de archivos que pide el enunciado: abrir, guardar y descargar.
- *
- *   .lat  archivo principal en latin
- *   .pig  archivo traducido a PigLatin
- *
- * Lleva la cuenta del archivo abierto y de si hay cambios sin guardar, para
- * poder avisar antes de perder trabajo.
- */
 public class GestorArchivos {
 
     public static final String EXT_FUENTE     = "lat";
@@ -44,10 +35,7 @@ public class GestorArchivos {
         modificado = false;
     }
 
-    /**
-     * Abre un .lat y devuelve su contenido, o null si el usuario cancelo o
-     * hubo un problema de lectura.
-     */
+    /** Abre un .lat y devuelve su contenido, o null si se cancelo o fallo la lectura. */
     public String abrir(Component padre) {
         JFileChooser selector = crearSelector("Abrir archivo Codex Latinus",
                 "Archivos Codex Latinus (*.lat)", EXT_FUENTE);
@@ -91,10 +79,7 @@ public class GestorArchivos {
         return escribir(padre, ruta, contenido, true);
     }
 
-    /**
-     * Exporta el codigo traducido a PigLatin en un archivo .pig.
-     * No cambia el archivo actual: el .lat sigue siendo el que se esta editando.
-     */
+    /** Exporta la traduccion a un .pig sin cambiar el archivo .lat actual. */
     public boolean exportarPigLatin(Component padre, String contenido) {
         JFileChooser selector = crearSelector("Guardar traduccion a PigLatin",
                 "Archivos PigLatin (*.pig)", EXT_TRADUCIDO);
@@ -116,10 +101,7 @@ public class GestorArchivos {
         return escribir(padre, ruta, contenido, false);
     }
 
-    /**
-     * Pregunta que hacer con los cambios pendientes.
-     * @return true si se puede continuar, false si el usuario cancelo
-     */
+    /** Pregunta que hacer con los cambios pendientes; true si se puede continuar. */
     public boolean confirmarDescartarCambios(Component padre, String contenidoActual) {
         if (!modificado) {
             return true;
@@ -137,7 +119,6 @@ public class GestorArchivos {
         };
     }
 
-    /* ------------------------------------------------------------------ */
 
     private boolean escribir(Component padre, Path ruta, String contenido, boolean esArchivoPrincipal) {
         try {

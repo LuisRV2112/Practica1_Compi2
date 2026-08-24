@@ -3,13 +3,6 @@ package com.usac.codexlatinus.simbolos;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
-/**
- * Un ambito (alcance) con su encadenamiento hacia el ambito que lo contiene.
- *
- * La busqueda sube por la cadena: si un nombre no esta aqui, se pregunta al
- * padre. Asi una funcion ve las variables globales, pero lo declarado dentro de
- * un ciclo no se filtra hacia afuera.
- */
 public class Ambito {
 
     private final String nombre;
@@ -28,10 +21,7 @@ public class Ambito {
     public int getNivel()     { return nivel; }
     public Map<String, Simbolo> getSimbolos() { return simbolos; }
 
-    /**
-     * Declara un simbolo en ESTE ambito.
-     * @return false si el nombre ya estaba ocupado aqui (redeclaracion)
-     */
+    /** Declara un simbolo en este ambito; false si el nombre ya estaba ocupado (redeclaracion). */
     public boolean declarar(Simbolo simbolo) {
         if (simbolos.containsKey(simbolo.getNombre())) {
             return false;
