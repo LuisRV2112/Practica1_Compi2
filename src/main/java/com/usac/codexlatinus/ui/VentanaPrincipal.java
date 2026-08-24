@@ -52,6 +52,8 @@ public class VentanaPrincipal extends JFrame {
     private RSyntaxTextArea areaPigLatin;
     private JTextArea consola;
     private JTabbedPane pestañas;
+    private ParserErrores parserErrores;
+    private JLabel indicadorEstado;
     private JLabel estadoPosicion;
     private JLabel estadoResultado;
 
@@ -90,6 +92,24 @@ public class VentanaPrincipal extends JFrame {
             @Override public void changedUpdate(DocumentEvent e) { }
         });
         editor.addCaretListener(e -> actualizarPosicion());
+
+        // Subrayado ondulado de errores sobre el propio codigo, con tooltip.
+        parserErrores = new ParserErrores();
+        editor.addParser(parserErrores);
+        editor.setParserDelay(200);
+        ToolTipManager.sharedInstance().registerComponent(editor);
+
+        // Ctrl + rueda del raton cambia el tamaño de letra, como en cualquier editor.
+        editor.addMouseWheelListener(evento -> {
+            if ((evento.getModifiersEx() & java.awt.event.InputEvent.CTRL_DOWN_MASK) == 0) {
+                editor.getParent().dispatchEvent(evento);
+                return;
+            }
+            Font actual = editor.getFont();
+            int tamanio = actual.getSize() - evento.getWheelRotation();
+            tamanio = Math.max(9, Math.min(32, tamanio));
+            editor.setFont(actual.deriveFont((float) tamanio));
+        });
 
         RTextScrollPane scrollEditor = new RTextScrollPane(editor);
         scrollEditor.setLineNumbersEnabled(true);
@@ -206,40 +226,88 @@ public class VentanaPrincipal extends JFrame {
         JToolBar barra = new JToolBar();
         barra.setFloatable(false);
         barra.setBackground(TemaEditor.FONDO_PANEL);
-        barra.setBorder(BorderFactory.createMatteBorder(0, 0, 1, 0, TemaEditor.BORDE));
+        barra.setBorder(BorderFactory.createCompoundBorder(
+                BorderFactory.createMatteBorder(0, 0, 1, 0, TemaEditor.BORDE),
+                BorderFactory.createEmptyBorder(4, 6, 4, 6)));
 
-        barra.add(boton("Nuevo", this::nuevoArchivo));
-        barra.add(boton("Abrir", this::abrirArchivo));
-        barra.add(boton("Guardar", this::guardarArchivo));
-        barra.addSeparator();
-        barra.add(boton("Analizar (F5)", this::analizar));
-        barra.add(boton("Ver AST", this::verGraficaAst));
-        barra.add(boton("AST (SVG)", this::verGraficaAstSvg));
-        barra.add(boton("PigLatin", this::verPigLatin));
+        barra.add(boton("Nuevo", IconosCodex.nuevo(),
+                "Empezar un archivo nuevo (Ctrl+N)", this::nuevoArchivo));
+        barra.add(boton("Abrir", IconosCodex.abrir(),
+                "Abrir un archivo .lat (Ctrl+O)", this::abrirArchivo));
+        barra.add(boton("Guardar", IconosCodex.guardar(),
+                "Guardar el archivo actual (Ctrl+S)", this::guardarArchivo));
+
+        barra.addSeparator(new Dimension(14, 0));
+
+        barra.add(boton("Analizar", IconosCodex.analizar(),
+                "Analizar el codigo (F5)", this::analizar));
+
+        barra.addSeparator(new Dimension(14, 0));
+
+        barra.add(boton("AST", IconosCodex.arbol(),
+                "Ver la grafica del AST como imagen PNG", this::verGraficaAst));
+        barra.add(boton("AST SVG", IconosCodex.arbol(),
+                "Ver la grafica del AST en el navegador; util para arboles grandes",
+                this::verGraficaAstSvg));
+        barra.add(boton("PigLatin", IconosCodex.traducir(),
+                "Ver la traduccion a PigLatin", this::verPigLatin));
+
         return barra;
     }
 
-    private JButton boton(String texto, Runnable accion) {
-        JButton elemento = new JButton(texto);
+    private JButton boton(String texto, Icon icono, String ayuda, Runnable accion) {
+        JButton elemento = new JButton(texto, icono);
+        elemento.setToolTipText(ayuda);
         elemento.setFocusable(false);
+        elemento.setIconTextGap(6);
+        elemento.setMargin(new Insets(5, 10, 5, 10));
         elemento.addActionListener(e -> accion.run());
         return elemento;
     }
 
     private JPanel construirBarraEstado() {
+        // Circulo de color a la izquierda: verde correcto, rojo con errores.
+        indicadorEstado = new JLabel("\u25CF");
+        indicadorEstado.setForeground(TemaEditor.BORDE);
+        indicadorEstado.setFont(indicadorEstado.getFont().deriveFont(14f));
+
         estadoPosicion = new JLabel("Linea 1, Columna 1");
         estadoResultado = new JLabel("Listo");
-        estadoPosicion.setForeground(TemaEditor.TEXTO);
+        estadoPosicion.setForeground(new Color(0x909090));
         estadoResultado.setForeground(TemaEditor.TEXTO);
+        estadoPosicion.setFont(new Font(Font.MONOSPACED, Font.PLAIN, 12));
+
+        JPanel izquierda = new JPanel(new FlowLayout(FlowLayout.LEFT, 6, 0));
+        izquierda.setBackground(TemaEditor.FONDO_PANEL);
+        izquierda.add(indicadorEstado);
+        izquierda.add(estadoResultado);
 
         JPanel barra = new JPanel(new BorderLayout());
         barra.setBackground(TemaEditor.FONDO_PANEL);
         barra.setBorder(BorderFactory.createCompoundBorder(
                 BorderFactory.createMatteBorder(1, 0, 0, 0, TemaEditor.BORDE),
-                BorderFactory.createEmptyBorder(4, 10, 4, 10)));
-        barra.add(estadoResultado, BorderLayout.WEST);
+                BorderFactory.createEmptyBorder(4, 10, 4, 12)));
+        barra.add(izquierda, BorderLayout.WEST);
         barra.add(estadoPosicion, BorderLayout.EAST);
         return barra;
+    }
+
+    /** Pone el texto y el color del indicador de la barra de estado. */
+    private void ponerEstado(String texto, Color color) {
+        estadoResultado.setText(texto);
+        estadoResultado.setForeground(color);
+        indicadorEstado.setForeground(color);
+    }
+
+    /**
+     * Muestra la cantidad de resultados en el titulo de cada pestaña, para no
+     * tener que abrirlas una por una para saber si hay algo adentro.
+     */
+    private void actualizarTitulosPestanias(int errores, int simbolos, int pasos) {
+        pestañas.setTitleAt(0, errores > 0 ? "Errores (" + errores + ")" : "Errores");
+        pestañas.setTitleAt(1, simbolos > 0
+                ? "Tabla de simbolos (" + simbolos + ")" : "Tabla de simbolos");
+        pestañas.setTitleAt(4, pasos > 0 ? "Pila de procesos (" + pasos + ")" : "Pila de procesos");
     }
 
     private void configurarVentana() {
@@ -361,30 +429,34 @@ public class VentanaPrincipal extends JFrame {
         long duracion = System.currentTimeMillis() - inicio;
 
         panelErrores.mostrar(compilador.getErrores());
+        panelSimbolos.mostrar(compilador.getTablaSimbolos());
+        panelPila.mostrar(compilador.getEstadosPila());
+
+        // Subraya los errores sobre el propio codigo.
+        parserErrores.setErrores(compilador.getErrores());
+        editor.forceReparsing(parserErrores);
+
+        int cantidadErrores = compilador.getErrores().cantidad();
+        int cantidadSimbolos = compilador.getTablaSimbolos() == null
+                ? 0 : compilador.getTablaSimbolos().getHistorial().size();
+        actualizarTitulosPestanias(cantidadErrores, cantidadSimbolos,
+                compilador.getEstadosPila().size());
 
         if (exito) {
-            estadoResultado.setText("Analisis correcto - 0 errores (" + duracion + " ms)");
-            estadoResultado.setForeground(new Color(0x4EC9B0));
+            ponerEstado("Analisis correcto  -  0 errores  (" + duracion + " ms)",
+                    new Color(0x4EC9B0));
             areaAst.setText(arbolComoTexto(compilador.getAst()));
             areaAst.setCaretPosition(0);
-            panelSimbolos.mostrar(compilador.getTablaSimbolos());
             areaPigLatin.setText(compilador.traducirAPigLatin());
             areaPigLatin.setCaretPosition(0);
-            panelPila.mostrar(compilador.getEstadosPila());
             pestañas.setSelectedIndex(1);   // pestaña de la tabla de simbolos
             imprimirEnConsola("Analisis correcto en " + duracion + " ms.");
         } else {
-            int cantidad = compilador.getErrores().cantidad();
-            estadoResultado.setText("Analisis con " + cantidad + " error(es)");
-            estadoResultado.setForeground(new Color(0xF44747));
+            ponerEstado("Analisis con " + cantidadErrores + " error(es)  -  "
+                    + "doble clic en la tabla para ir a la linea", new Color(0xF44747));
             areaAst.setText("No se genero AST porque el codigo tiene errores.");
-            // Aunque haya errores semanticos, lo que alcanzo a registrarse sirve.
-            panelSimbolos.mostrar(compilador.getTablaSimbolos());
-            // La pila se registra aunque haya errores semanticos: el parseo
-            // llego a buen puerto y la pila es del analisis sintactico.
-            panelPila.mostrar(compilador.getEstadosPila());
             pestañas.setSelectedIndex(0);   // pestaña de errores
-            imprimirEnConsola("Se encontraron " + cantidad + " error(es).");
+            imprimirEnConsola("Se encontraron " + cantidadErrores + " error(es).");
         }
     }
 
@@ -538,11 +610,16 @@ public class VentanaPrincipal extends JFrame {
     private void limpiarResultados() {
         panelErrores.limpiar();
         panelSimbolos.limpiar();
+        panelPila.limpiar();
         areaAst.setText("");
         areaPigLatin.setText("");
-        panelPila.limpiar();
-        estadoResultado.setText("Listo");
-        estadoResultado.setForeground(TemaEditor.TEXTO);
+        ponerEstado("Listo", TemaEditor.TEXTO);
+        actualizarTitulosPestanias(0, 0, 0);
+
+        if (parserErrores != null) {
+            parserErrores.limpiar();
+            editor.forceReparsing(parserErrores);
+        }
     }
 
     private void imprimirEnConsola(String mensaje) {
@@ -576,27 +653,15 @@ public class VentanaPrincipal extends JFrame {
     /* ============================ ARRANQUE =========================== */
 
     public static void lanzar() {
-        aplicarLookAndFeel();
-        SwingUtilities.invokeLater(() -> new VentanaPrincipal().setVisible(true));
-    }
+        // El tema se aplica ANTES de crear la ventana: Swing pinta cada
+        // componente con el look and feel vigente al momento de construirlo.
+        String tema = TemaOscuro.aplicar();
+        System.out.println("Tema aplicado: " + tema);
 
-    /**
-     * Usa FlatLaf si esta en el classpath. Se carga por reflexion a proposito:
-     * asi el proyecto compila aunque la dependencia no este disponible, y cae
-     * al look and feel del sistema sin romperse.
-     */
-    private static void aplicarLookAndFeel() {
-        try {
-            Class<?> flatDark = Class.forName("com.formdev.flatlaf.FlatDarkLaf");
-            UIManager.setLookAndFeel((LookAndFeel) flatDark.getDeclaredConstructor().newInstance());
-            return;
-        } catch (Exception ignorada) {
-            // FlatLaf no disponible: se sigue con el respaldo.
-        }
-        try {
-            UIManager.setLookAndFeel(UIManager.getSystemLookAndFeelClassName());
-        } catch (Exception ignorada) {
-            // Queda el look and feel por defecto de Swing.
-        }
+        SwingUtilities.invokeLater(() -> {
+            VentanaPrincipal ventana = new VentanaPrincipal();
+            ventana.imprimirEnConsola("Tema aplicado: " + tema);
+            ventana.setVisible(true);
+        });
     }
 }
